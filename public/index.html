@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MARCHECK — Estado del mar hoy en las playas de España: olas, viento y agua</title>
+<meta name="description" content="Consulta gratis y sin registro el estado del mar en más de 5.000 playas, calas y puertos de España: olas, viento, rachas, temperatura del agua, mareas y avisos de AEMET. Para playa, surf, pesca y buceo.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="MARCHECK">
+<!--seo-->
+<link rel="canonical" href="__SITE_URL__/">
+<!--google-site-verification-->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="MARCHECK">
+<meta property="og:title" content="MARCHECK — ¿Cómo está el mar hoy?">
+<meta property="og:description" content="Olas, viento, temperatura del agua, mareas y avisos oficiales en más de 5.000 playas de España. Playa, surf, pesca y buceo.">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:image" content="__SITE_URL__/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MARCHECK: estado del mar en las playas de España">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MARCHECK — ¿Cómo está el mar hoy?">
+<meta name="twitter:description" content="Olas, viento, agua, mareas y avisos oficiales en más de 5.000 playas de España.">
+<meta name="twitter:image" content="__SITE_URL__/og-image.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MARCHECK","url":"__SITE_URL__/","description":"Estado del mar en las playas, calas y puertos de España: olas, viento, temperatura del agua, mareas y avisos oficiales de AEMET, para playa, surf, pesca y buceo.","applicationCategory":"WeatherApplication","operatingSystem":"Web, Android, iOS","inLanguage":"es","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!--/seo-->
+<meta name="theme-color" content="#0a4a7f">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<!--pwa-->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MARCHECK">
+<link rel="modulepreload" href="/search.js"><link rel="modulepreload" href="/assess.js"><link rel="modulepreload" href="/fishing.js">
+<!--/pwa-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Tipografías sin bloquear la carga: con conexión lenta se ve primero con la fuente del sistema -->
+<link id="webfonts" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="demo-banner" hidden>MODO DEMOSTRACIÓN · Los datos que ves son ficticios y solo sirven para probar la aplicación.</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand-row">
+      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 19c4-5 9-5 13 0s9 5 13 0" /><path d="M3 25c4-5 9-5 13 0s9 5 13 0" opacity=".55"/></svg>MARCHECK</div>
+      <button id="install-btn" class="install-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar app</button>
+    </div>
+    <h1>¿Qué quieres consultar hoy?</h1>
+    <nav class="modes" id="mode-seg" aria-label="Modalidad"></nav>
+    <div class="tools">
+      <label class="search-label" for="q">Busca una playa, cala, puerto o localidad costera de España</label>
+      <div class="search-row">
+        <div class="search">
+          <input id="q" type="search" placeholder="Ej.: Cofete, Las Canteras, Cala Macarella" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="results">
+        </div>
+        <button id="f-toggle" class="f-toggle" aria-expanded="false" aria-controls="filters">Filtros</button>
+      </div>
+      <div id="filters" class="filters" hidden>
+        <select id="f-ccaa" aria-label="Comunidad autónoma"></select>
+        <select id="f-prov" aria-label="Provincia"></select>
+        <select id="f-island" aria-label="Isla"></select>
+        <button id="f-clear" type="button">Quitar filtros</button>
+      </div>
+      <ul id="results" role="listbox" hidden></ul>
+      <p class="hero-note"><button id="nf-open" class="linkish" type="button">¿No encuentras tu playa?</button> Búscala por municipio o por coordenadas.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap featured">
+  <div class="f-head">
+    <h2>Lugares destacados ahora</h2>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="zones" id="zones"></div>
+  <div class="cards-list" id="featured"></div>
+  <p id="home-status" class="muted"></p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Previsiones de <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> y avisos oficiales de <a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" rel="noopener">AEMET</a>. Catálogo de playas: <a href="https://www.ign.es/" rel="noopener">IGN</a> (Nomenclátor Geográfico Básico de España, CC BY 4.0), listado oficial de playas de AEMET y © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ODbL); municipios y localidades: IGN e INE.</p>
+    <p>MARCHECK orienta, pero no garantiza la seguridad: sigue siempre las banderas, a los socorristas y a las autoridades.</p>
+  </div>
+</footer>
+
+<div id="offline" class="offline" role="status" hidden>Sin conexión. Se muestran los últimos datos guardados: comprueba su antigüedad en cada ficha.</div>
+
+<div id="ios-tip" class="ios-tip" role="dialog" aria-label="Instalar MARCHECK" hidden>
+  <p><b>Añade MARCHECK a tu pantalla de inicio</b>Pulsa <svg viewBox="0 0 24 24" aria-label="Compartir"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> <b class="inl">Compartir</b> y después <b class="inl">«Añadir a pantalla de inicio»</b>.</p>
+  <button type="button" id="ios-tip-close" class="icon-btn" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<!-- Barra inferior (móvil): modalidades al alcance del pulgar -->
+<nav id="mode-tab" class="tabbar" aria-label="Modalidad"></nav>
+
+<aside id="panel" hidden aria-live="polite" aria-label="Ficha del lugar">
+  <button class="icon-btn close" id="close" aria-label="Cerrar ficha"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="close-t">Cerrar</span></button>
+  <div id="panel-body"></div>
+</aside>
+
+<noscript><p class="wrap" style="padding:16px">MARCHECK necesita JavaScript para consultar el estado del mar. Actívalo en tu navegador.</p></noscript>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Render (https://render.com): «New + → Blueprint» con este repositorio crea el servicio automáticamente.
+services:
+  - type: web
+    name: marcheck
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SITE_URL            # cámbialo si usas tu propio dominio
+        value: https://marcheck.onrender.com
+      - key: CONTACT_EMAIL       # se envía a Open-Meteo y AEMET en el User-Agent
+        sync: false

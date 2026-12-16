@@ -1,0 +1,27 @@
+{
+  "name": "MARCHECK — ¿Cómo está el mar hoy?",
+  "short_name": "MARCHECK",
+  "description": "Estado del mar en cualquier playa, cala o puerto de España: playa, surf, pesca y buceo. Gratis y sin registro.",
+  "lang": "es",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/?origen=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a4a7f",
+  "theme_color": "#0a4a7f",
+  "categories": ["weather", "sports", "travel"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Playa", "url": "/?origen=app#playa", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Surf", "url": "/?origen=app#surf", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pesca", "url": "/?origen=app#pesca", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Buceo", "url": "/?origen=app#buceo", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

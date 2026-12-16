@@ -1,0 +1,3210 @@
+{
+ "_nota": "Catálogo inicial. Las coordenadas son puntos en el agua frente a cada lugar, aproximados: revísalos antes de publicar. 'facing' = grados hacia los que mira la playa (opcional, solo para surf).",
+ "places": [
+  {
+   "id": "playa-de-as-catedrais-ribadeo",
+   "name": "Playa de As Catedrais",
+   "place": "Ribadeo (Lugo)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.55432,
+   "lon": -7.15973,
+   "facing": 0,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "lugo",
+    "mariña",
+    "marina"
+   ],
+   "prov": "Lugo",
+   "island": "",
+   "muni": "Ribadeo",
+   "ccaa": "Galicia",
+   "alt": [
+    "As Catedrais",
+    "Playa de Aguas Santas",
+    "Playa de Las Catedrales",
+    "Praia das Catedrais",
+    "Praia de Augas Santas"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 43.558,
+   "qLon": -7.155,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "27051",
+   "aemetId": "2705101",
+   "ignIds": [
+    "1643175"
+   ]
+  },
+  {
+   "id": "playa-de-riazor-a-coruna",
+   "name": "Playa de Riazor",
+   "place": "A Coruña",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.36889,
+   "lon": -8.41181,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "coruña",
+    "coruna"
+   ],
+   "prov": "A Coruña",
+   "island": "",
+   "muni": "A Coruña",
+   "ccaa": "Galicia",
+   "alt": [
+    "Praia de Riazor"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 43.374,
+   "qLon": -8.415,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "15030",
+   "ignIds": [
+    "1648734"
+   ]
+  },
+  {
+   "id": "playa-de-razo-carballo",
+   "name": "Playa de Razo",
+   "place": "Carballo (A Coruña)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.2903,
+   "lon": -8.7109,
+   "facing": 315,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "coruña",
+    "coruna"
+   ],
+   "prov": "A Coruña",
+   "island": "",
+   "muni": "Carballo",
+   "ccaa": "Galicia",
+   "alt": [
+    "Praia de Razo"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "osm"
+   ],
+   "qLat": 43.296,
+   "qLon": -8.705,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; sin contrastar con otra fuente"
+   ],
+   "muniCode": "15019"
+  },
+  {
+   "id": "playa-de-pantin-valdovino",
+   "name": "Playa de Pantín",
+   "place": "Valdoviño (A Coruña)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.6391,
+   "lon": -8.1139,
+   "facing": 300,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "coruña",
+    "coruna"
+   ],
+   "prov": "A Coruña",
+   "island": "",
+   "muni": "Valdoviño",
+   "ccaa": "Galicia",
+   "alt": [
+    "Praia de Pantín"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "osm"
+   ],
+   "qLat": 43.639,
+   "qLon": -8.118,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; sin contrastar con otra fuente"
+   ],
+   "muniCode": "15087"
+  },
+  {
+   "id": "playa-de-doninos-ferrol",
+   "name": "Playa de Doniños",
+   "place": "Ferrol (A Coruña)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.49353,
+   "lon": -8.32069,
+   "facing": 280,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "coruña",
+    "coruna"
+   ],
+   "prov": "A Coruña",
+   "island": "",
+   "muni": "Ferrol",
+   "ccaa": "Galicia",
+   "alt": [
+    "Doniños",
+    "Praia de Doniños"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 43.494,
+   "qLon": -8.325,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "15036",
+   "aemetId": "1503603",
+   "ignIds": [
+    "1648252"
+   ]
+  },
+  {
+   "id": "playa-de-carnota-carnota",
+   "name": "Playa de Carnota",
+   "place": "Carnota (A Coruña)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 42.8233,
+   "lon": -9.10718,
+   "facing": 260,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "coruña",
+    "coruna"
+   ],
+   "prov": "A Coruña",
+   "island": "",
+   "muni": "Carnota",
+   "ccaa": "Galicia",
+   "alt": [
+    "Carnota",
+    "Praia de Carnota"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 42.835,
+   "qLon": -9.112,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "15020",
+   "aemetId": "1502001",
+   "ignIds": [
+    "1765279"
+   ]
+  },
+  {
+   "id": "playa-de-a-lanzada-sanxenxo-o-grove",
+   "name": "Playa de A Lanzada",
+   "place": "Sanxenxo / O Grove (Pontevedra)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 42.45007,
+   "lon": -8.87811,
+   "facing": 260,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "pontevedra",
+    "rias baixas"
+   ],
+   "prov": "Pontevedra",
+   "island": "",
+   "muni": "O Grove",
+   "ccaa": "Galicia",
+   "alt": [
+    "A Lanzada",
+    "Praia da Lanzada"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 42.443,
+   "qLon": -8.88,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "36022",
+   "aemetId": "3602201",
+   "ignIds": [
+    "1817503"
+   ]
+  },
+  {
+   "id": "playa-de-samil-vigo",
+   "name": "Playa de Samil",
+   "place": "Vigo (Pontevedra)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 42.2099,
+   "lon": -8.77643,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "pontevedra",
+    "miño"
+   ],
+   "prov": "Pontevedra",
+   "island": "",
+   "muni": "Vigo",
+   "ccaa": "Galicia",
+   "alt": [
+    "Praia de Samil",
+    "Samil"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 42.208,
+   "qLon": -8.782,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "36057",
+   "aemetId": "3605706",
+   "ignIds": [
+    "1847788"
+   ]
+  },
+  {
+   "id": "playa-de-rodas-illas-cies-vigo",
+   "name": "Playa de Rodas (Illas Cíes)",
+   "place": "Vigo (Pontevedra)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 42.22361,
+   "lon": -8.90028,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "pontevedra",
+    "rias baixas"
+   ],
+   "prov": "Pontevedra",
+   "island": "",
+   "muni": "Vigo",
+   "ccaa": "Galicia",
+   "alt": [
+    "Cíes",
+    "Rodas",
+    "Rodas, Cíes"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 42.223,
+   "qLon": -8.898,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "36057",
+   "aemetId": "3605703"
+  },
+  {
+   "id": "puerto-de-burela-burela",
+   "name": "Puerto de Burela",
+   "place": "Burela (Lugo)",
+   "region": "Galicia",
+   "zone": "peninsula",
+   "type": "puerto",
+   "lat": 43.665,
+   "lon": -7.35,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "lugo",
+    "mariña",
+    "marina"
+   ],
+   "prov": "Lugo",
+   "island": "",
+   "muni": "Burela",
+   "ccaa": "Galicia",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 43.665,
+   "qLon": -7.35,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "playa-de-salinas-castrillon",
+   "name": "Playa de Salinas",
+   "place": "Castrillón (Asturias)",
+   "region": "Asturias",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.57813,
+   "lon": -5.96411,
+   "facing": 340,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "asturias",
+    "asturian"
+   ],
+   "prov": "Asturias",
+   "island": "",
+   "muni": "Castrillón",
+   "ccaa": "Principado de Asturias",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign"
+   ],
+   "qLat": 43.583,
+   "qLon": -5.96,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en IGN (Nomenclátor Geográfico Básico); sin contrastar con otra fuente"
+   ],
+   "muniCode": "33016",
+   "ignIds": [
+    "1646150"
+   ]
+  },
+  {
+   "id": "playa-de-san-lorenzo-gijon",
+   "name": "Playa de San Lorenzo",
+   "place": "Gijón (Asturias)",
+   "region": "Asturias",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.54169,
+   "lon": -5.65338,
+   "facing": 0,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "asturias",
+    "asturian"
+   ],
+   "prov": "Asturias",
+   "island": "",
+   "muni": "Gijón",
+   "ccaa": "Principado de Asturias",
+   "alt": [
+    "San Lorenzo"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 43.548,
+   "qLon": -5.655,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "33024",
+   "aemetId": "3302403",
+   "ignIds": [
+    "1647704"
+   ]
+  },
+  {
+   "id": "playa-de-rodiles-villaviciosa",
+   "name": "Playa de Rodiles",
+   "place": "Villaviciosa (Asturias)",
+   "region": "Asturias",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.5339,
+   "lon": -5.3802,
+   "facing": 0,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "asturias",
+    "asturian"
+   ],
+   "prov": "Asturias",
+   "island": "",
+   "muni": "Villaviciosa",
+   "ccaa": "Principado de Asturias",
+   "alt": [
+    "Rodiles"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 43.536,
+   "qLon": -5.378,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "33076",
+   "aemetId": "3307606"
+  },
+  {
+   "id": "playa-de-santa-marina-ribadesella",
+   "name": "Playa de Santa Marina",
+   "place": "Ribadesella (Asturias)",
+   "region": "Asturias",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.46588,
+   "lon": -5.07141,
+   "facing": 0,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "asturias",
+    "asturian"
+   ],
+   "prov": "Asturias",
+   "island": "",
+   "muni": "Ribadesella",
+   "ccaa": "Principado de Asturias",
+   "alt": [
+    "Playa Santa Marina",
+    "Santa Marina"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 43.468,
+   "qLon": -5.07,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "33056",
+   "aemetId": "3305602",
+   "ignIds": [
+    "1665851"
+   ]
+  },
+  {
+   "id": "playa-de-valdearenas-liencres-pielagos",
+   "name": "Playa de Valdearenas (Liencres)",
+   "place": "Piélagos (Cantabria)",
+   "region": "Cantabria",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.44788,
+   "lon": -3.97308,
+   "facing": 340,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cantabr"
+   ],
+   "prov": "Cantabria",
+   "island": "",
+   "muni": "Piélagos",
+   "ccaa": "Cantabria",
+   "alt": [
+    "Playa de Valdearenas",
+    "Valdearenas"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 43.47,
+   "qLon": -3.962,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "39052",
+   "aemetId": "3905201",
+   "ignIds": [
+    "1669110"
+   ]
+  },
+  {
+   "id": "playa-del-sardinero-santander",
+   "name": "Playa del Sardinero",
+   "place": "Santander (Cantabria)",
+   "region": "Cantabria",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.47667,
+   "lon": -3.78333,
+   "facing": 60,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cantabr"
+   ],
+   "prov": "Cantabria",
+   "island": "",
+   "muni": "Santander",
+   "ccaa": "Cantabria",
+   "alt": [
+    "Sardinero"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 43.478,
+   "qLon": -3.78,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "39075",
+   "aemetId": "3907506"
+  },
+  {
+   "id": "playa-de-somo-ribamontan-al-mar",
+   "name": "Playa de Somo",
+   "place": "Ribamontán al Mar (Cantabria)",
+   "region": "Cantabria",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.4595,
+   "lon": -3.7357,
+   "facing": 10,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cantabr"
+   ],
+   "prov": "Cantabria",
+   "island": "",
+   "muni": "Ribamontán al Mar",
+   "ccaa": "Cantabria",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "osm"
+   ],
+   "qLat": 43.463,
+   "qLon": -3.738,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; sin contrastar con otra fuente"
+   ],
+   "muniCode": "39061"
+  },
+  {
+   "id": "playa-de-berria-santona",
+   "name": "Playa de Berria",
+   "place": "Santoña (Cantabria)",
+   "region": "Cantabria",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.46551,
+   "lon": -3.4649,
+   "facing": 10,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cantabr"
+   ],
+   "prov": "Cantabria",
+   "island": "",
+   "muni": "Santoña",
+   "ccaa": "Cantabria",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 43.47,
+   "qLon": -3.47,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "39079",
+   "ignIds": [
+    "1671362"
+   ]
+  },
+  {
+   "id": "playa-de-ereaga-getxo",
+   "name": "Playa de Ereaga",
+   "place": "Getxo (Bizkaia)",
+   "region": "País Vasco",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.34387,
+   "lon": -3.0133,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "bizkaia",
+    "vizcaya"
+   ],
+   "prov": "Bizkaia",
+   "island": "",
+   "muni": "Getxo",
+   "ccaa": "País Vasco",
+   "alt": [
+    "Ereaga",
+    "Playa Ereaga"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 43.34,
+   "qLon": -3.025,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "48044",
+   "ignIds": [
+    "1672663"
+   ]
+  },
+  {
+   "id": "playa-de-sopela-sopela",
+   "name": "Playa de Sopela",
+   "place": "Sopela (Bizkaia)",
+   "region": "País Vasco",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.39,
+   "lon": -3.01,
+   "facing": 330,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "bizkaia",
+    "vizcaya"
+   ],
+   "prov": "Bizkaia",
+   "island": "",
+   "muni": "Sopela",
+   "ccaa": "País Vasco",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 43.39,
+   "qLon": -3.01,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "playa-de-laga-ibarrangelu",
+   "name": "Playa de Laga",
+   "place": "Ibarrangelu (Bizkaia)",
+   "region": "País Vasco",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.4093,
+   "lon": -2.6574,
+   "facing": 0,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "bizkaia",
+    "vizcaya"
+   ],
+   "prov": "Bizkaia",
+   "island": "",
+   "muni": "Ibarrangelu",
+   "ccaa": "País Vasco",
+   "alt": [
+    "Laga"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 43.414,
+   "qLon": -2.65,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "48048",
+   "aemetId": "4804802"
+  },
+  {
+   "id": "playa-de-zarautz-zarautz",
+   "name": "Playa de Zarautz",
+   "place": "Zarautz (Gipuzkoa)",
+   "region": "País Vasco",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.2901,
+   "lon": -2.16412,
+   "facing": 0,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "gipuzkoa",
+    "guipuzcoa"
+   ],
+   "prov": "Gipuzkoa",
+   "island": "",
+   "muni": "Zarautz",
+   "ccaa": "País Vasco",
+   "alt": [
+    "Zarautz Hondartza"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign"
+   ],
+   "qLat": 43.292,
+   "qLon": -2.17,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en IGN (Nomenclátor Geográfico Básico); sin contrastar con otra fuente"
+   ],
+   "muniCode": "20079",
+   "ignIds": [
+    "1709095"
+   ]
+  },
+  {
+   "id": "playa-de-la-concha-donostia-san-sebastian",
+   "name": "Playa de La Concha",
+   "place": "Donostia / San Sebastián",
+   "region": "País Vasco",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.31722,
+   "lon": -1.98889,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "gipuzkoa",
+    "guipuzcoa"
+   ],
+   "prov": "Gipuzkoa",
+   "island": "",
+   "muni": "Donostia/San Sebastián",
+   "ccaa": "País Vasco",
+   "alt": [
+    "La Concha",
+    "La Kontxa",
+    "La Kontxa-La Concha"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 43.32,
+   "qLon": -1.993,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "20069",
+   "aemetId": "2006904"
+  },
+  {
+   "id": "playa-de-zurriola-donostia-san-sebastian",
+   "name": "Playa de Zurriola",
+   "place": "Donostia / San Sebastián",
+   "region": "País Vasco",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 43.32709,
+   "lon": -1.97558,
+   "facing": 0,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "gipuzkoa",
+    "guipuzcoa"
+   ],
+   "prov": "Gipuzkoa",
+   "island": "",
+   "muni": "Donostia/San Sebastián",
+   "ccaa": "País Vasco",
+   "alt": [
+    "La Zurriola",
+    "Playa Zurriola",
+    "Zurriola"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 43.33,
+   "qLon": -1.973,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "20069",
+   "aemetId": "2006905",
+   "ignIds": [
+    "1709832"
+   ]
+  },
+  {
+   "id": "illes-medes-l-estartit",
+   "name": "Illes Medes",
+   "place": "L'Estartit (Girona)",
+   "region": "Cataluña",
+   "zone": "peninsula",
+   "type": "buceo",
+   "lat": 42.048,
+   "lon": 3.225,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "girona",
+    "emporda",
+    "ampurdan"
+   ],
+   "prov": "Girona",
+   "island": "",
+   "muni": "L'Estartit",
+   "ccaa": "Cataluña",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 42.048,
+   "qLon": 3.225,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "platja-de-tossa-de-mar-tossa-de-mar",
+   "name": "Platja de Tossa de Mar",
+   "place": "Tossa de Mar (Girona)",
+   "region": "Cataluña",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 41.72028,
+   "lon": 2.93444,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "girona",
+    "emporda",
+    "ampurdan",
+    "selva"
+   ],
+   "prov": "Girona",
+   "island": "",
+   "muni": "Tossa de Mar",
+   "ccaa": "Cataluña",
+   "alt": [
+    "Gran de Tossa"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 41.713,
+   "qLon": 2.935,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "17202",
+   "aemetId": "1720207"
+  },
+  {
+   "id": "platja-de-lloret-de-mar-lloret-de-mar",
+   "name": "Platja de Lloret de Mar",
+   "place": "Lloret de Mar (Girona)",
+   "region": "Cataluña",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 41.70056,
+   "lon": 2.85222,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "girona",
+    "selva"
+   ],
+   "prov": "Girona",
+   "island": "",
+   "muni": "Lloret de Mar",
+   "ccaa": "Cataluña",
+   "alt": [
+    "Lloret"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 41.694,
+   "qLon": 2.846,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "17095",
+   "aemetId": "1709507"
+  },
+  {
+   "id": "platja-de-la-barceloneta-barcelona",
+   "name": "Platja de la Barceloneta",
+   "place": "Barcelona",
+   "region": "Cataluña",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 41.38013,
+   "lon": 2.19373,
+   "facing": 135,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "barcelona"
+   ],
+   "prov": "Barcelona",
+   "island": "",
+   "muni": "Barcelona",
+   "ccaa": "Cataluña",
+   "alt": [
+    "La Barceloneta"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 41.376,
+   "qLon": 2.197,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "08019",
+   "aemetId": "0801905",
+   "ignIds": [
+    "1999686"
+   ]
+  },
+  {
+   "id": "platja-de-castelldefels-castelldefels",
+   "name": "Platja de Castelldefels",
+   "place": "Castelldefels (Barcelona)",
+   "region": "Cataluña",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 41.2641,
+   "lon": 1.99072,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "barcelona"
+   ],
+   "prov": "Barcelona",
+   "island": "",
+   "muni": "Castelldefels",
+   "ccaa": "Cataluña",
+   "alt": [
+    "Castelldefels"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 41.257,
+   "qLon": 1.99,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "08056",
+   "aemetId": "0805601",
+   "ignIds": [
+    "2018132"
+   ]
+  },
+  {
+   "id": "platja-de-la-ribera-sitges",
+   "name": "Platja de la Ribera",
+   "place": "Sitges (Barcelona)",
+   "region": "Cataluña",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 41.23389,
+   "lon": 1.8067,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "barcelona"
+   ],
+   "prov": "Barcelona",
+   "island": "",
+   "muni": "Sitges",
+   "ccaa": "Cataluña",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign"
+   ],
+   "qLat": 41.23,
+   "qLon": 1.808,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en IGN (Nomenclátor Geográfico Básico); sin contrastar con otra fuente"
+   ],
+   "muniCode": "08270",
+   "ignIds": [
+    "2017651"
+   ]
+  },
+  {
+   "id": "platja-de-l-arrabassada-tarragona",
+   "name": "Platja de l'Arrabassada",
+   "place": "Tarragona",
+   "region": "Cataluña",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 41.11951,
+   "lon": 1.27692,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "tarragona"
+   ],
+   "prov": "Tarragona",
+   "island": "",
+   "muni": "Tarragona",
+   "ccaa": "Cataluña",
+   "alt": [
+    "Platja de la Rabassada"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign"
+   ],
+   "qLat": 41.117,
+   "qLon": 1.274,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en IGN (Nomenclátor Geográfico Básico); sin contrastar con otra fuente"
+   ],
+   "muniCode": "43148",
+   "ignIds": [
+    "2034119"
+   ]
+  },
+  {
+   "id": "platja-de-llevant-salou",
+   "name": "Platja de Llevant",
+   "place": "Salou (Tarragona)",
+   "region": "Cataluña",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 41.07312,
+   "lon": 1.13892,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "tarragona"
+   ],
+   "prov": "Tarragona",
+   "island": "",
+   "muni": "Salou",
+   "ccaa": "Cataluña",
+   "alt": [
+    "Llevant"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 41.07,
+   "qLon": 1.144,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "43905",
+   "aemetId": "4390502",
+   "ignIds": [
+    "2033873"
+   ]
+  },
+  {
+   "id": "playa-norte-de-peniscola-peniscola",
+   "name": "Playa Norte de Peñíscola",
+   "place": "Peñíscola (Castellón)",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 40.36194,
+   "lon": 0.40306,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "castellon",
+    "castello"
+   ],
+   "prov": "Castellón",
+   "island": "",
+   "muni": "Peníscola/Peñíscola",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [
+    "Playa Norte"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 40.362,
+   "qLon": 0.41,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "12089",
+   "aemetId": "1208901"
+  },
+  {
+   "id": "playa-de-la-malvarrosa-valencia",
+   "name": "Playa de la Malvarrosa",
+   "place": "Valencia",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 39.47222,
+   "lon": -0.32194,
+   "facing": 90,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "valencia"
+   ],
+   "prov": "Valencia",
+   "island": "",
+   "muni": "València",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [
+    "Malvarrosa",
+    "Playa de Levante",
+    "Playa de Levante / Malvarrosa"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 39.478,
+   "qLon": -0.315,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "46250",
+   "aemetId": "4625001"
+  },
+  {
+   "id": "playa-de-gandia-gandia",
+   "name": "Playa de Gandia",
+   "place": "Gandia (Valencia)",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 39.0036,
+   "lon": -0.1612,
+   "facing": 90,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "valencia"
+   ],
+   "prov": "Valencia",
+   "island": "",
+   "muni": "Gandia",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [
+    "Platja Nord de Gandia"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "osm"
+   ],
+   "qLat": 38.996,
+   "qLon": -0.148,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; sin contrastar con otra fuente"
+   ],
+   "muniCode": "46131"
+  },
+  {
+   "id": "playa-del-arenal-xabia-javea",
+   "name": "Playa del Arenal",
+   "place": "Xàbia / Jávea (Alicante)",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 38.77307,
+   "lon": 0.19049,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "alicante",
+    "alacant"
+   ],
+   "prov": "Alicante",
+   "island": "",
+   "muni": "Xàbia/Jávea",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [
+    "El Arenal",
+    "Platja de l'Arenal"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 38.776,
+   "qLon": 0.192,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "03082",
+   "aemetId": "0308204",
+   "ignIds": [
+    "2255906"
+   ]
+  },
+  {
+   "id": "cala-de-la-granadella-xabia-javea",
+   "name": "Cala de la Granadella",
+   "place": "Xàbia / Jávea (Alicante)",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "cala",
+   "lat": 38.7296,
+   "lon": 0.197,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "alicante",
+    "alacant"
+   ],
+   "prov": "Alicante",
+   "island": "",
+   "muni": "Xàbia/Jávea",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [
+    "La Granadella"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 38.731,
+   "qLon": 0.205,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "03082",
+   "aemetId": "0308211"
+  },
+  {
+   "id": "playa-de-levante-benidorm",
+   "name": "Playa de Levante",
+   "place": "Benidorm (Alicante)",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 38.53667,
+   "lon": -0.11806,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "alicante",
+    "alacant"
+   ],
+   "prov": "Alicante",
+   "island": "",
+   "muni": "Benidorm",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [
+    "Llevant",
+    "Llevant / Playa de Levante"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 38.533,
+   "qLon": -0.12,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "03031",
+   "aemetId": "0303102"
+  },
+  {
+   "id": "playa-del-postiguet-alicante",
+   "name": "Playa del Postiguet",
+   "place": "Alicante",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 38.3457,
+   "lon": -0.47589,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "alicante",
+    "alacant"
+   ],
+   "prov": "Alicante",
+   "island": "",
+   "muni": "Alacant/Alicante",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [
+    "El Postiguet",
+    "Platja del Postiguet"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 38.343,
+   "qLon": -0.472,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "03014",
+   "aemetId": "0301408",
+   "ignIds": [
+    "2286748"
+   ]
+  },
+  {
+   "id": "puerto-de-santa-pola-santa-pola",
+   "name": "Puerto de Santa Pola",
+   "place": "Santa Pola (Alicante)",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "puerto",
+   "lat": 38.1901,
+   "lon": -0.5289,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "alicante",
+    "alacant"
+   ],
+   "prov": "Alicante",
+   "island": "",
+   "muni": "Santa Pola",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [
+    "Caletes de Santa Pola de l'Est"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "osm"
+   ],
+   "qLat": 38.185,
+   "qLon": -0.555,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; sin contrastar con otra fuente"
+   ],
+   "muniCode": "03121"
+  },
+  {
+   "id": "isla-de-tabarca-alicante",
+   "name": "Isla de Tabarca",
+   "place": "Alicante",
+   "region": "Comunitat Valenciana",
+   "zone": "peninsula",
+   "type": "buceo",
+   "lat": 38.16,
+   "lon": -0.475,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "alicante",
+    "alacant"
+   ],
+   "prov": "Alicante",
+   "island": "",
+   "muni": "Alicante",
+   "ccaa": "Comunitat Valenciana",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 38.16,
+   "qLon": -0.475,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "la-manga-del-mar-menor-san-javier-cartagena",
+   "name": "La Manga del Mar Menor",
+   "place": "San Javier / Cartagena (Murcia)",
+   "region": "Región de Murcia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 37.655,
+   "lon": -0.708,
+   "facing": 90,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "murcia",
+    "cartagena"
+   ],
+   "prov": "Murcia",
+   "island": "",
+   "muni": "San Javier / Cartagena",
+   "ccaa": "Región de Murcia",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 37.655,
+   "qLon": -0.708,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "islas-hormigas-cabo-de-palos-cartagena",
+   "name": "Islas Hormigas (Cabo de Palos)",
+   "place": "Cartagena (Murcia)",
+   "region": "Región de Murcia",
+   "zone": "peninsula",
+   "type": "buceo",
+   "lat": 37.655,
+   "lon": -0.652,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "murcia",
+    "cartagena"
+   ],
+   "prov": "Murcia",
+   "island": "",
+   "muni": "Cartagena",
+   "ccaa": "Región de Murcia",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 37.655,
+   "qLon": -0.652,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "playa-de-calblanque-cartagena",
+   "name": "Playa de Calblanque",
+   "place": "Cartagena (Murcia)",
+   "region": "Región de Murcia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 37.60388,
+   "lon": -0.72968,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "murcia",
+    "cartagena"
+   ],
+   "prov": "Murcia",
+   "island": "",
+   "muni": "Cartagena",
+   "ccaa": "Región de Murcia",
+   "alt": [
+    "De Calblanque"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 37.6,
+   "qLon": -0.758,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "30016",
+   "aemetId": "3001634",
+   "ignIds": [
+    "2367545"
+   ]
+  },
+  {
+   "id": "playa-de-bolnuevo-mazarron",
+   "name": "Playa de Bolnuevo",
+   "place": "Mazarrón (Murcia)",
+   "region": "Región de Murcia",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 37.56207,
+   "lon": -1.30908,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "murcia",
+    "mazarron"
+   ],
+   "prov": "Murcia",
+   "island": "",
+   "muni": "Mazarrón",
+   "ccaa": "Región de Murcia",
+   "alt": [
+    "Bolnuevo"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 37.557,
+   "qLon": -1.302,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "30026",
+   "aemetId": "3002618",
+   "ignIds": [
+    "2366331"
+   ]
+  },
+  {
+   "id": "playa-de-los-genoveses-nijar",
+   "name": "Playa de los Genoveses",
+   "place": "Níjar (Almería)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.74512,
+   "lon": -2.12158,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "almeria",
+    "cabo de gata"
+   ],
+   "prov": "Almería",
+   "island": "",
+   "muni": "Níjar",
+   "ccaa": "Andalucía",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 36.74,
+   "qLon": -2.118,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "04066",
+   "ignIds": [
+    "2434076"
+   ]
+  },
+  {
+   "id": "playa-de-monsul-nijar",
+   "name": "Playa de Mónsul",
+   "place": "Níjar (Almería)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.728,
+   "lon": -2.146,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "almeria",
+    "cabo de gata"
+   ],
+   "prov": "Almería",
+   "island": "",
+   "muni": "Níjar",
+   "ccaa": "Andalucía",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 36.728,
+   "qLon": -2.146,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "playa-de-burriana-nerja",
+   "name": "Playa de Burriana",
+   "place": "Nerja (Málaga)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.75171,
+   "lon": -3.86151,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "malaga",
+    "axarquia"
+   ],
+   "prov": "Málaga",
+   "island": "",
+   "muni": "Nerja",
+   "ccaa": "Andalucía",
+   "alt": [
+    "Burriana",
+    "Playa Burriana"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 36.746,
+   "qLon": -3.864,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "29075",
+   "aemetId": "2907509",
+   "ignIds": [
+    "2430831",
+    "2431067"
+   ]
+  },
+  {
+   "id": "playa-de-la-malagueta-malaga",
+   "name": "Playa de La Malagueta",
+   "place": "Málaga",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.71667,
+   "lon": -4.40991,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "malaga",
+    "guadalhorce"
+   ],
+   "prov": "Málaga",
+   "island": "",
+   "muni": "Málaga",
+   "ccaa": "Andalucía",
+   "alt": [
+    "La Malagueta",
+    "Playa de la Malagueta"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 36.716,
+   "qLon": -4.405,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "29067",
+   "aemetId": "2906707",
+   "ignIds": [
+    "2430233"
+   ]
+  },
+  {
+   "id": "playa-de-la-venus-marbella",
+   "name": "Playa de la Venus",
+   "place": "Marbella (Málaga)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.50629,
+   "lon": -4.88531,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "malaga",
+    "costa del sol"
+   ],
+   "prov": "Málaga",
+   "island": "",
+   "muni": "Marbella",
+   "ccaa": "Andalucía",
+   "alt": [
+    "Playa de Venus"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign"
+   ],
+   "qLat": 36.504,
+   "qLon": -4.885,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en IGN (Nomenclátor Geográfico Básico); sin contrastar con otra fuente"
+   ],
+   "muniCode": "29069",
+   "ignIds": [
+    "2437923"
+   ]
+  },
+  {
+   "id": "playa-de-valdevaqueros-tarifa",
+   "name": "Playa de Valdevaqueros",
+   "place": "Tarifa (Cádiz)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.0631,
+   "lon": -5.6838,
+   "facing": 200,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cadiz",
+    "estrecho",
+    "gaditan"
+   ],
+   "prov": "Cádiz",
+   "island": "",
+   "muni": "Tarifa",
+   "ccaa": "Andalucía",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "osm"
+   ],
+   "qLat": 36.066,
+   "qLon": -5.69,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; sin contrastar con otra fuente"
+   ],
+   "muniCode": "11035"
+  },
+  {
+   "id": "playa-de-los-lances-tarifa",
+   "name": "Playa de Los Lances",
+   "place": "Tarifa (Cádiz)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.0473,
+   "lon": -5.64319,
+   "facing": 210,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cadiz",
+    "estrecho",
+    "gaditan"
+   ],
+   "prov": "Cádiz",
+   "island": "",
+   "muni": "Tarifa",
+   "ccaa": "Andalucía",
+   "alt": [
+    "Los Lances",
+    "Playa de los Lances"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 36.02,
+   "qLon": -5.63,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "11035",
+   "aemetId": "1103506",
+   "ignIds": [
+    "2445031"
+   ]
+  },
+  {
+   "id": "playa-de-bolonia-tarifa",
+   "name": "Playa de Bolonia",
+   "place": "Tarifa (Cádiz)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.07953,
+   "lon": -5.76129,
+   "facing": 200,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cadiz",
+    "estrecho",
+    "gaditan"
+   ],
+   "prov": "Cádiz",
+   "island": "",
+   "muni": "Tarifa",
+   "ccaa": "Andalucía",
+   "alt": [
+    "Bolonia"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 36.083,
+   "qLon": -5.775,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "11035",
+   "aemetId": "1103504",
+   "ignIds": [
+    "2445001"
+   ]
+  },
+  {
+   "id": "puerto-de-barbate-barbate",
+   "name": "Puerto de Barbate",
+   "place": "Barbate (Cádiz)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "puerto",
+   "lat": 36.178,
+   "lon": -5.93,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cadiz",
+    "gaditan"
+   ],
+   "prov": "Cádiz",
+   "island": "",
+   "muni": "Barbate",
+   "ccaa": "Andalucía",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 36.178,
+   "qLon": -5.93,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "playa-de-el-palmar-vejer-de-la-frontera",
+   "name": "Playa de El Palmar",
+   "place": "Vejer de la Frontera (Cádiz)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.22632,
+   "lon": -6.06751,
+   "facing": 240,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cadiz",
+    "gaditan"
+   ],
+   "prov": "Cádiz",
+   "island": "",
+   "muni": "Vejer de la Frontera",
+   "ccaa": "Andalucía",
+   "alt": [
+    "El Palmar",
+    "Playa del Palmar"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 36.235,
+   "qLon": -6.08,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "11039",
+   "aemetId": "1103901",
+   "ignIds": [
+    "2443176"
+   ]
+  },
+  {
+   "id": "playa-de-la-barrosa-chiclana",
+   "name": "Playa de La Barrosa",
+   "place": "Chiclana (Cádiz)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.37207,
+   "lon": -6.18653,
+   "facing": 250,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cadiz",
+    "gaditan"
+   ],
+   "prov": "Cádiz",
+   "island": "",
+   "muni": "Chiclana de la Frontera",
+   "ccaa": "Andalucía",
+   "alt": [
+    "La Barrosa",
+    "Playa de la Barrosa"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 36.372,
+   "qLon": -6.19,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "11015",
+   "aemetId": "1101503",
+   "ignIds": [
+    "2440686"
+   ]
+  },
+  {
+   "id": "playa-de-la-victoria-cadiz",
+   "name": "Playa de la Victoria",
+   "place": "Cádiz",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.49872,
+   "lon": -6.27521,
+   "facing": 250,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cadiz",
+    "gaditan"
+   ],
+   "prov": "Cádiz",
+   "island": "",
+   "muni": "Cádiz",
+   "ccaa": "Andalucía",
+   "alt": [
+    "La Victoria"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 36.508,
+   "qLon": -6.29,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "11012",
+   "aemetId": "1101203",
+   "ignIds": [
+    "2439751"
+   ]
+  },
+  {
+   "id": "playa-de-la-caleta-cadiz",
+   "name": "Playa de La Caleta",
+   "place": "Cádiz",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.53056,
+   "lon": -6.30528,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "cadiz",
+    "gaditan"
+   ],
+   "prov": "Cádiz",
+   "island": "",
+   "muni": "Cádiz",
+   "ccaa": "Andalucía",
+   "alt": [
+    "La Caleta"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 36.531,
+   "qLon": -6.31,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "11012",
+   "aemetId": "1101201"
+  },
+  {
+   "id": "playa-de-matalascanas-almonte",
+   "name": "Playa de Matalascañas",
+   "place": "Almonte (Huelva)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 36.98492,
+   "lon": -6.53449,
+   "facing": 210,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "huelva"
+   ],
+   "prov": "Huelva",
+   "island": "",
+   "muni": "Almonte",
+   "ccaa": "Andalucía",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 36.993,
+   "qLon": -6.56,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "21005",
+   "ignIds": [
+    "2411966"
+   ]
+  },
+  {
+   "id": "playa-de-punta-umbria-punta-umbria",
+   "name": "Playa de Punta Umbría",
+   "place": "Punta Umbría (Huelva)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 37.17493,
+   "lon": -6.96222,
+   "facing": 200,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "huelva"
+   ],
+   "prov": "Huelva",
+   "island": "",
+   "muni": "Punta Umbría",
+   "ccaa": "Andalucía",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign"
+   ],
+   "qLat": 37.17,
+   "qLon": -6.962,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en IGN (Nomenclátor Geográfico Básico); sin contrastar con otra fuente"
+   ],
+   "muniCode": "21060",
+   "ignIds": [
+    "2386422"
+   ]
+  },
+  {
+   "id": "playa-de-islantilla-lepe-isla-cristina",
+   "name": "Playa de Islantilla",
+   "place": "Lepe / Isla Cristina (Huelva)",
+   "region": "Andalucía",
+   "zone": "peninsula",
+   "type": "playa",
+   "lat": 37.20489,
+   "lon": -7.21021,
+   "facing": 190,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "huelva"
+   ],
+   "prov": "Huelva",
+   "island": "",
+   "muni": "Lepe",
+   "ccaa": "Andalucía",
+   "alt": [
+    "Antilla",
+    "Playa de La Antilla",
+    "Playa de la Antilla"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 37.203,
+   "qLon": -7.21,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "21044",
+   "aemetId": "2104402",
+   "ignIds": [
+    "2385568"
+   ]
+  },
+  {
+   "id": "playa-de-la-ribera-ceuta",
+   "name": "Playa de la Ribera",
+   "place": "Ceuta",
+   "region": "Ceuta",
+   "zone": "ceuta",
+   "type": "playa",
+   "lat": 35.88724,
+   "lon": -5.31648,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "ceuta"
+   ],
+   "prov": "Ceuta",
+   "island": "",
+   "muni": "Ceuta",
+   "ccaa": "Ceuta",
+   "alt": [
+    "Playa de La Ribera"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 35.893,
+   "qLon": -5.313,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "51001",
+   "ignIds": [
+    "2445578"
+   ]
+  },
+  {
+   "id": "playa-de-san-lorenzo-melilla",
+   "name": "Playa de San Lorenzo",
+   "place": "Melilla",
+   "region": "Melilla",
+   "zone": "melilla",
+   "type": "playa",
+   "lat": 35.28661,
+   "lon": -2.93733,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "melilla"
+   ],
+   "prov": "Melilla",
+   "island": "",
+   "muni": "Melilla",
+   "ccaa": "Melilla",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 35.297,
+   "qLon": -2.928,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "52001",
+   "ignIds": [
+    "2445644"
+   ]
+  },
+  {
+   "id": "playa-de-palma-palma",
+   "name": "Playa de Palma",
+   "place": "Palma (Mallorca)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "playa",
+   "lat": 39.52588,
+   "lon": 2.73328,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "mallorca"
+   ],
+   "prov": "Illes Balears",
+   "island": "Mallorca",
+   "muni": "Palma",
+   "ccaa": "Illes Balears",
+   "alt": [
+    "Platja de Palma"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 39.525,
+   "qLon": 2.735,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "07040",
+   "aemetId": "0704007",
+   "ignIds": [
+    "2177249"
+   ]
+  },
+  {
+   "id": "playa-de-es-trenc-campos",
+   "name": "Playa de Es Trenc",
+   "place": "Campos (Mallorca)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "playa",
+   "lat": 39.3433,
+   "lon": 2.9828,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "mallorca"
+   ],
+   "prov": "Illes Balears",
+   "island": "Mallorca",
+   "muni": "Campos",
+   "ccaa": "Illes Balears",
+   "alt": [
+    "Es Trenc",
+    "Platja d'es Trenc"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 39.34,
+   "qLon": 2.99,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "07013",
+   "aemetId": "0701303"
+  },
+  {
+   "id": "playa-de-alcudia-alcudia",
+   "name": "Playa de Alcúdia",
+   "place": "Alcúdia (Mallorca)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "playa",
+   "lat": 39.82147,
+   "lon": 3.11713,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "mallorca"
+   ],
+   "prov": "Illes Balears",
+   "island": "Mallorca",
+   "muni": "Alcúdia",
+   "ccaa": "Illes Balears",
+   "alt": [
+    "Alcúdia",
+    "Platja d'Alcúdia"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 39.835,
+   "qLon": 3.14,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "07003",
+   "aemetId": "0700307",
+   "ignIds": [
+    "2159319"
+   ]
+  },
+  {
+   "id": "cala-agulla-capdepera",
+   "name": "Cala Agulla",
+   "place": "Capdepera (Mallorca)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "cala",
+   "lat": 39.72071,
+   "lon": 3.45971,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "mallorca"
+   ],
+   "prov": "Illes Balears",
+   "island": "Mallorca",
+   "muni": "Capdepera",
+   "ccaa": "Illes Balears",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 39.718,
+   "qLon": 3.46,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "07014",
+   "aemetId": "0701403",
+   "ignIds": [
+    "2160588"
+   ]
+  },
+  {
+   "id": "archipielago-de-cabrera-palma",
+   "name": "Archipiélago de Cabrera",
+   "place": "Palma (Mallorca)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "buceo",
+   "lat": 39.15,
+   "lon": 2.93,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "mallorca",
+    "cabrera"
+   ],
+   "prov": "Illes Balears",
+   "island": "Cabrera",
+   "muni": "Palma",
+   "ccaa": "Illes Balears",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck"
+   ],
+   "qLat": 39.15,
+   "qLon": 2.93,
+   "status": "revisar",
+   "notes": [
+    "Coordenadas aproximadas por MARCHECK: no se ha encontrado este lugar en ninguna fuente"
+   ]
+  },
+  {
+   "id": "cala-macarella-ciutadella",
+   "name": "Cala Macarella",
+   "place": "Ciutadella (Menorca)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "cala",
+   "lat": 39.9387,
+   "lon": 3.9371,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "menorca"
+   ],
+   "prov": "Illes Balears",
+   "island": "Menorca",
+   "muni": "Ciutadella de Menorca",
+   "ccaa": "Illes Balears",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "osm"
+   ],
+   "qLat": 39.934,
+   "qLon": 3.938,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; sin contrastar con otra fuente"
+   ],
+   "muniCode": "07015"
+  },
+  {
+   "id": "playa-de-son-bou-alaior",
+   "name": "Playa de Son Bou",
+   "place": "Alaior (Menorca)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "playa",
+   "lat": 39.90472,
+   "lon": 4.06091,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "menorca"
+   ],
+   "prov": "Illes Balears",
+   "island": "Menorca",
+   "muni": "Alaior",
+   "ccaa": "Illes Balears",
+   "alt": [
+    "Platges de Son Bou",
+    "Son Bou"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 39.894,
+   "qLon": 4.075,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "07002",
+   "aemetId": "0700201",
+   "ignIds": [
+    "2142809"
+   ]
+  },
+  {
+   "id": "cala-comte-sant-josep",
+   "name": "Cala Comte",
+   "place": "Sant Josep (Eivissa)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "cala",
+   "lat": 38.96332,
+   "lon": 1.21991,
+   "facing": 270,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "ibiza",
+    "eivissa",
+    "formentera"
+   ],
+   "prov": "Illes Balears",
+   "island": "Eivissa",
+   "muni": "Sant Josep de sa Talaia",
+   "ccaa": "Illes Balears",
+   "alt": [
+    "Platges de Comte"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 38.962,
+   "qLon": 1.213,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "07048",
+   "ignIds": [
+    "2239406"
+   ]
+  },
+  {
+   "id": "playa-de-ses-salines-sant-josep",
+   "name": "Playa de Ses Salines",
+   "place": "Sant Josep (Eivissa)",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "playa",
+   "lat": 38.84278,
+   "lon": 1.39139,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "ibiza",
+    "eivissa",
+    "formentera"
+   ],
+   "prov": "Illes Balears",
+   "island": "Eivissa",
+   "muni": "Sant Josep de sa Talaia",
+   "ccaa": "Illes Balears",
+   "alt": [
+    "Mitjon",
+    "Ses Salines",
+    "Ses Salines / Mitjon"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 38.853,
+   "qLon": 1.39,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "07048",
+   "aemetId": "0704834"
+  },
+  {
+   "id": "playa-de-ses-illetes-formentera",
+   "name": "Playa de Ses Illetes",
+   "place": "Formentera",
+   "region": "Illes Balears",
+   "zone": "baleares",
+   "type": "playa",
+   "lat": 38.76256,
+   "lon": 1.43456,
+   "facing": null,
+   "tz": "Europe/Madrid",
+   "warnKeys": [
+    "ibiza",
+    "eivissa",
+    "formentera"
+   ],
+   "prov": "Illes Balears",
+   "island": "Formentera",
+   "muni": "Formentera",
+   "ccaa": "Illes Balears",
+   "alt": [
+    "Platja de ses Illetes"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign"
+   ],
+   "qLat": 38.755,
+   "qLon": 1.43,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en IGN (Nomenclátor Geográfico Básico); sin contrastar con otra fuente"
+   ],
+   "muniCode": "07024",
+   "ignIds": [
+    "2256059"
+   ]
+  },
+  {
+   "id": "playa-de-las-canteras-las-palmas-de-gran-canaria",
+   "name": "Playa de Las Canteras",
+   "place": "Las Palmas de Gran Canaria",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.1405,
+   "lon": -15.4361,
+   "facing": 300,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "gran canaria"
+   ],
+   "prov": "Las Palmas",
+   "island": "Gran Canaria",
+   "muni": "Las Palmas de Gran Canaria",
+   "ccaa": "Canarias",
+   "alt": [
+    "Las Canteras",
+    "Playa de las Canteras"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 28.14,
+   "qLon": -15.44,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "35016",
+   "aemetId": "3501601",
+   "ignIds": [
+    "2627087"
+   ]
+  },
+  {
+   "id": "playa-de-maspalomas-san-bartolome-de-tirajana",
+   "name": "Playa de Maspalomas",
+   "place": "San Bartolomé de Tirajana (Gran Canaria)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 27.73572,
+   "lon": -15.58289,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "gran canaria"
+   ],
+   "prov": "Las Palmas",
+   "island": "Gran Canaria",
+   "muni": "San Bartolomé de Tirajana",
+   "ccaa": "Canarias",
+   "alt": [
+    "Maspalomas"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 27.733,
+   "qLon": -15.585,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "35019",
+   "aemetId": "3501901",
+   "ignIds": [
+    "2627098"
+   ]
+  },
+  {
+   "id": "playa-de-las-teresitas-santa-cruz-de-tenerife",
+   "name": "Playa de Las Teresitas",
+   "place": "Santa Cruz de Tenerife",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.50989,
+   "lon": -16.1839,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "tenerife"
+   ],
+   "prov": "Santa Cruz de Tenerife",
+   "island": "Tenerife",
+   "muni": "Santa Cruz de Tenerife",
+   "ccaa": "Canarias",
+   "alt": [
+    "Las Teresitas",
+    "Playa de las Teresitas"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 28.506,
+   "qLon": -16.181,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "38038",
+   "aemetId": "3803806",
+   "ignIds": [
+    "2637314"
+   ]
+  },
+  {
+   "id": "playa-de-el-medano-granadilla",
+   "name": "Playa de El Médano",
+   "place": "Granadilla (Tenerife)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.0415,
+   "lon": -16.54181,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "tenerife"
+   ],
+   "prov": "Santa Cruz de Tenerife",
+   "island": "Tenerife",
+   "muni": "Granadilla de Abona",
+   "ccaa": "Canarias",
+   "alt": [
+    "El Médano",
+    "Playa del Médano"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 28.04,
+   "qLon": -16.533,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "38017",
+   "aemetId": "3801705",
+   "ignIds": [
+    "2637364"
+   ]
+  },
+  {
+   "id": "playa-de-las-americas-arona",
+   "name": "Playa de Las Américas",
+   "place": "Arona (Tenerife)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.0621,
+   "lon": -16.7341,
+   "facing": 230,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "tenerife"
+   ],
+   "prov": "Santa Cruz de Tenerife",
+   "island": "Tenerife",
+   "muni": "Arona",
+   "ccaa": "Canarias",
+   "alt": [
+    "Las Américas",
+    "Playa de las Américas"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 28.057,
+   "qLon": -16.738,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden AEMET (listado oficial de playas) y OpenStreetMap"
+   ],
+   "muniCode": "38006",
+   "aemetId": "3800116"
+  },
+  {
+   "id": "playa-de-famara-teguise",
+   "name": "Playa de Famara",
+   "place": "Teguise (Lanzarote)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 29.12073,
+   "lon": -13.54419,
+   "facing": 315,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "lanzarote"
+   ],
+   "prov": "Las Palmas",
+   "island": "Lanzarote",
+   "muni": "Teguise",
+   "ccaa": "Canarias",
+   "alt": [],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "osm"
+   ],
+   "qLat": 29.12,
+   "qLon": -13.57,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y OpenStreetMap"
+   ],
+   "muniCode": "35024",
+   "ignIds": [
+    "2630069"
+   ]
+  },
+  {
+   "id": "playas-de-papagayo-yaiza",
+   "name": "Playas de Papagayo",
+   "place": "Yaiza (Lanzarote)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.8425,
+   "lon": -13.7883,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "lanzarote"
+   ],
+   "prov": "Las Palmas",
+   "island": "Lanzarote",
+   "muni": "Yaiza",
+   "ccaa": "Canarias",
+   "alt": [
+    "Playa de Papagayo"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "osm"
+   ],
+   "qLat": 28.838,
+   "qLon": -13.788,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; sin contrastar con otra fuente"
+   ],
+   "muniCode": "35034"
+  },
+  {
+   "id": "grandes-playas-de-corralejo-la-oliva",
+   "name": "Grandes Playas de Corralejo",
+   "place": "La Oliva (Fuerteventura)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.71,
+   "lon": -13.83917,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "fuerteventura"
+   ],
+   "prov": "Las Palmas",
+   "island": "Fuerteventura",
+   "muni": "La Oliva",
+   "ccaa": "Canarias",
+   "alt": [
+    "El Caserón",
+    "Grandes Playas",
+    "Grandes Playas-El Caserón"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 28.712,
+   "qLon": -13.828,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "35014",
+   "aemetId": "3501403"
+  },
+  {
+   "id": "playa-de-sotavento-pajara",
+   "name": "Playa de Sotavento",
+   "place": "Pájara (Fuerteventura)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.11749,
+   "lon": -14.25061,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "fuerteventura"
+   ],
+   "prov": "Las Palmas",
+   "island": "Fuerteventura",
+   "muni": "Pájara",
+   "ccaa": "Canarias",
+   "alt": [
+    "Playa de Sotavento de Jandía"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign"
+   ],
+   "qLat": 28.13,
+   "qLon": -14.228,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en IGN (Nomenclátor Geográfico Básico); sin contrastar con otra fuente"
+   ],
+   "muniCode": "35015",
+   "ignIds": [
+    "2623016"
+   ]
+  },
+  {
+   "id": "playa-de-valle-gran-rey-valle-gran-rey",
+   "name": "Playa de Valle Gran Rey",
+   "place": "Valle Gran Rey (La Gomera)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.09167,
+   "lon": -17.34039,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "gomera"
+   ],
+   "prov": "Santa Cruz de Tenerife",
+   "island": "La Gomera",
+   "muni": "Valle Gran Rey",
+   "ccaa": "Canarias",
+   "alt": [
+    "Valle Gran Rey"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "ign",
+    "aemet"
+   ],
+   "qLat": 28.09,
+   "qLon": -17.345,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Coinciden IGN (Nomenclátor Geográfico Básico) y AEMET (listado oficial de playas)"
+   ],
+   "muniCode": "38049",
+   "aemetId": "3804902",
+   "ignIds": [
+    "2628515"
+   ]
+  },
+  {
+   "id": "playa-de-puerto-de-tazacorte-tazacorte",
+   "name": "Playa de Puerto de Tazacorte",
+   "place": "Tazacorte (La Palma)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "playa",
+   "lat": 28.6475,
+   "lon": -17.94472,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "la palma"
+   ],
+   "prov": "Santa Cruz de Tenerife",
+   "island": "La Palma",
+   "muni": "Tazacorte",
+   "ccaa": "Canarias",
+   "alt": [
+    "Puerto de Tazacorte"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet"
+   ],
+   "qLat": 28.64,
+   "qLon": -17.95,
+   "status": "verificada",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Listado oficial de AEMET; coordenada coherente con su municipio (límites IGN)"
+   ],
+   "muniCode": "38045",
+   "aemetId": "3804502"
+  },
+  {
+   "id": "mar-de-las-calmas-la-restinga-el-pinar",
+   "name": "Mar de las Calmas (La Restinga)",
+   "place": "El Pinar (El Hierro)",
+   "region": "Canarias",
+   "zone": "canarias",
+   "type": "buceo",
+   "lat": 27.6408,
+   "lon": -17.9802,
+   "facing": null,
+   "tz": "Atlantic/Canary",
+   "warnKeys": [
+    "hierro"
+   ],
+   "prov": "Santa Cruz de Tenerife",
+   "island": "El Hierro",
+   "muni": "El Pinar de El Hierro",
+   "ccaa": "Canarias",
+   "alt": [
+    "La Restinga",
+    "Playa de La Restinga"
+   ],
+   "featured": true,
+   "src": [
+    "marcheck",
+    "aemet",
+    "osm"
+   ],
+   "qLat": 27.636,
+   "qLon": -17.982,
+   "status": "abierta",
+   "notes": [
+    "Lugar destacado; coordenadas de las fuentes. Solo en OpenStreetMap; otra fuente tiene datos incoherentes"
+   ],
+   "muniCode": "38901",
+   "aemetId": "3801311"
+  }
+ ]
+}
