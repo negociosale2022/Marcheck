@@ -32,7 +32,8 @@ const fuzzyPrefix = (t, x) => [0, 1, -1].some((k) => lev1(t, x.slice(0, t.length
 export function buildIndex(list) {
   return list.map((e) => {
     const names = [e.name, ...(e.alt || [])].filter(Boolean);
-    return { e, names: names.map(norm), nameToks: names.map(tokens), muni: norm(e.muni), all: tokens(names.join(' ')),
+    const nn = names.map(norm);
+    return { e, names: nn, nameKeys: nn.map((n) => keyTokens(n).join(' ')), nameToks: names.map(tokens), muni: norm(e.muni), all: tokens(names.join(' ')),
       place: tokens(`${e.muni || ''} ${e.prov || ''} ${e.island || ''} ${e.ccaa || ''}`) };
   });
 }
@@ -45,16 +46,16 @@ export function matchesFilters(e, f = {}) {
 }
 
 function score(ix, q, qk, fuzzy) {
-  const qn = q.join(' ');
+  const qn = q.join(' '), qkj = qk.join(' ');
   let best = 0;
   ix.names.forEach((n, i) => {
-    const nk = keyTokens(n).join(' ');
-    if (n === qn || nk === qk.join(' ')) best = Math.max(best, 100 - i);
-    else if (n.startsWith(qn) || nk.startsWith(qk.join(' '))) best = Math.max(best, 85 - i);
+    const nk = ix.nameKeys[i];
+    if (n === qn || nk === qkj) best = Math.max(best, 100 - i);
+    else if (n.startsWith(qn) || nk.startsWith(qkj)) best = Math.max(best, 85 - i);
     else {
       const toks = ix.nameToks[i];
       const ok = qk.every((t) => toks.some((x) => x.startsWith(t) || (fuzzy && t.length >= 5 && fuzzyPrefix(t, x))));
-      if (ok) best = Math.max(best, (fuzzy ? 45 : 65) - i + (n.includes(qk.join(' ')) ? 8 : 0));
+      if (ok) best = Math.max(best, (fuzzy ? 45 : 65) - i + (n.includes(qkj) ? 8 : 0));
     }
   });
   if (!best) {

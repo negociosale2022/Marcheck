@@ -2,7 +2,7 @@
 // · La aplicación (HTML, CSS, JS, iconos) se guarda para abrir al instante y funcionar sin conexión.
 // · Los datos (/api/...) siempre se piden primero a la red. Solo si no hay conexión se usa la última copia guardada;
 //   cada respuesta lleva su hora de obtención, y la ficha muestra su antigüedad. Nunca se presentan datos viejos como nuevos.
-const VERSION = 'marcheck-v1.9.0';
+const VERSION = 'marcheck-v2.1.0';
 const SHELL = `${VERSION}-app`;
 const DATA = 'marcheck-datos';
 const FONTS = 'marcheck-fuentes';
@@ -27,19 +27,23 @@ async function trim(cacheName, max) {
   for (let i = 0; i < keys.length - max; i++) await c.delete(keys[i]);
 }
 
-// Datos: red primero (con tiempo límite); si falla, la última copia guardada, marcada como «sin conexión».
+// Datos: red primero. La petición NUNCA se corta: el servidor puede tardar (arranque del alojamiento gratuito,
+// consulta a los proveedores con reintentos). Solo si hay una copia guardada y la red tarda más de API_TIMEOUT_MS,
+// se muestra esa copia marcada como tal; si la red falla del todo, la copia o un aviso de «sin conexión».
+const marked = async (hit, why = '1') => { const h = new Headers(hit.headers); h.set('X-Marcheck-Offline', why); return new Response(await hit.blob(), { status: hit.status, headers: h }); };
 async function networkFirst(req) {
   const cache = await caches.open(DATA);
+  const net = fetch(req).then((res) => { if (res.ok) { cache.put(req, res.clone()); trim(DATA, MAX_DATA_ENTRIES); } return res; });
+  const hit = await cache.match(req);
   try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), API_TIMEOUT_MS);
-    const res = await fetch(req, { signal: ctrl.signal }); clearTimeout(t);
-    if (res.ok) { cache.put(req, res.clone()); trim(DATA, MAX_DATA_ENTRIES); }
-    return res;
+    if (!hit) return await net;
+    const slow = new Promise((r) => setTimeout(() => r('lento'), API_TIMEOUT_MS));
+    const first = await Promise.race([net, slow]);
+    return first === 'lento' ? marked(hit, 'slow') : first;
   } catch {
-    const hit = await cache.match(req);
-    if (!hit) return new Response(JSON.stringify({ unavailable: true, offline: true, error: 'Sin conexión y sin datos guardados para esta consulta.' }), { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
-    const h = new Headers(hit.headers); h.set('X-Marcheck-Offline', '1');
-    return new Response(await hit.blob(), { status: hit.status, headers: h });
+    if (hit) return marked(hit);
+    if (self.navigator && self.navigator.onLine === false) return new Response(JSON.stringify({ unavailable: true, offline: true, error: 'Sin conexión y sin datos guardados para esta consulta.' }), { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+    return new Response(JSON.stringify({ unavailable: true, error: 'No se pudo conectar con el servidor de MARCHECK. Comprueba tu conexión e inténtalo de nuevo.' }), { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
   }
 }
 

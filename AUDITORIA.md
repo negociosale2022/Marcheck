@@ -1,3 +1,5 @@
+> **Nota (v2.1):** esta auditoría es de la versión 1.9. Desde la 2.1 MARCHECK no usa Open-Meteo; ver `PROVEEDORES.md` y `PRUEBAS.md` para el sistema de datos actual.
+
 # MARCHECK v1.9 · Auditoría previa a la publicación
 
 Revisión hecha sobre la v1.8 (última versión entregada). Sin rediseñar la aplicación, sin quitar funciones y sin cambiar el catálogo (5.025 lugares + 4.966 localidades).

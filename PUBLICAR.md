@@ -24,7 +24,7 @@ Usaremos dos servicios gratuitos:
 1. Entra en https://render.com y pulsa **«Get Started»**. Regístrate con tu cuenta de GitHub (es lo más sencillo).
 2. En el panel, pulsa **«New +» → «Blueprint»**.
 3. Elige tu repositorio `marcheck` (si no aparece, pulsa «Configure GitHub» y dale acceso).
-4. Render lee el archivo `render.yaml` y prepara el servicio **marcheck** en el plan **Free**. Te pedirá el valor de **CONTACT_EMAIL**: escribe tu correo (se envía a Open-Meteo y AEMET para que sepan quién hace las consultas).
+4. Render lee el archivo `render.yaml` y prepara el servicio **marcheck** en el plan **Starter** (7 $/mes; puedes cambiarlo a **Free** en esa misma pantalla, ver más abajo). Te pedirá: **CONTACT_EMAIL** (tu correo; MET Norway lo exige), **COPERNICUS_USERNAME** y **COPERNICUS_PASSWORD** (tu cuenta gratuita de https://marine.copernicus.eu), **AEMET_API_KEY** (gratuita) y **STORMGLASS_API_KEY** (opcional y de pago: déjala vacía). Ver `PROVEEDORES.md`. La primera construcción tarda unos minutos porque instala Python y la herramienta de Copernicus.
 5. Pulsa **«Apply»**. La primera publicación tarda unos 3–5 minutos.
 6. Cuando ponga **«Live»**, abre la dirección que te da Render, por ejemplo `https://marcheck.onrender.com`.
 
@@ -59,8 +59,8 @@ Google suele tardar entre unos días y unas semanas en mostrar una web nueva.
 
 - **Se duerme si nadie la usa.** Render apaga las webs gratuitas tras **15 minutos sin visitas**. La siguiente visita tarda **alrededor de un minuto** en cargar (Render muestra una pantalla de espera) y MARCHECK descarga entonces datos nuevos. Mientras está dormida no se actualizan los datos, pero nadie los está viendo: al despertar se piden otra vez. Render no permite mantenerla despierta artificialmente; si necesitas que responda siempre al instante, su plan de pago más básico elimina la espera.
 - **750 horas gratis al mes**, suficientes para una web.
-- **Open-Meteo (los datos del mar y del tiempo) es gratuito solo para uso no comercial** y hasta 10.000 consultas al día. MARCHECK está configurada para quedarse por debajo (unas 2.700 al día para los lugares destacados más un máximo diario para el resto). **Si la web va a tener publicidad, ventas o cualquier ingreso**, necesitas el plan comercial de Open-Meteo: añade su clave en Render como `OPEN_METEO_API_KEY`.
-- Hay que mantener la mención a las fuentes (Open-Meteo, AEMET, IGN, OpenStreetMap), que ya aparece en el pie de la web.
+- **Todos los proveedores de datos son gratuitos** (Copernicus Marine, NOAA, MET Norway y AEMET). No hace falta contratar nada para los datos. Ver `PROVEEDORES.md`.
+- Hay que mantener la mención a las fuentes (Copernicus Marine, NOAA, MET Norway, AEMET, IGN, OpenStreetMap), que ya aparece en el pie de la web.
 
 ## Usar tu propio dominio (opcional)
 
@@ -72,6 +72,6 @@ Sube los archivos nuevos a GitHub (mismo método del paso 1, sobrescribiendo). R
 
 ## Si algo falla
 
-- **La web muestra «Datos temporalmente no disponibles»:** abre `/api/status` y mira `lastError`. Si dice algo de límite (HTTP 429), Open-Meteo ha frenado las consultas por exceso: espera unas horas.
+- **La web muestra «Datos temporalmente no disponibles»:** abre `/api/status` y mira `data.providers`: verás qué proveedor está «open» (en pausa), por qué (`breaker.lastError`) y hasta cuándo (`breaker.openUntil`). En Render, pestaña **Logs**, busca «EN PAUSA» o «AVISO». Ver `ACTUALIZAR.md` → «Revisar los registros de Render».
 - **Render dice «Deploy failed»:** abre **Logs** y comprueba que `package.json`, `Dockerfile` y las carpetas `server`, `public` y `data` están en la raíz del repositorio.
 - **No puedo instalarla en el móvil:** debe abrirse con `https://` (Render ya lo da). En iPhone, solo desde Safari.

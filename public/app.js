@@ -38,15 +38,17 @@ const ZONES = [
 const LV_COLOR = { good: '#1f9d55', fair: '#e08a00', poor: '#d63a2f', none: '#8a97a6' };
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 
-// Capa de datos: por defecto, el servidor de MARCHECK. La versión HTML independiente define window.MARCHECK_API.
+// Capa de datos: siempre el servidor de MARCHECK (todas las consultas a proveedores las hace él).
+// La versión HTML de un solo archivo define window.MARCHECK_SERVER con la dirección de la web publicada.
+const BASE = String(window.MARCHECK_SERVER || '').replace(/\/+$/, '');
 const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString();
-const api = window.MARCHECK_API || {
-  places: () => fetch('/api/places').then((r) => r.json()),
-  beach: (id) => fetch('/api/beach/' + encodeURIComponent(id)).then(async (r) => ({ ok: r.ok, body: { ...(await r.json()), offline: r.headers.get('X-Marcheck-Offline') === '1' } })),
-  point: (lat, lon, meta) => fetch('/api/point?' + qs({ lat: lat.toFixed(5), lon: lon.toFixed(5), ...(meta ? { name: meta.name, muni: meta.muni, prov: meta.prov, ccaa: meta.ccaa, type: meta.type, src: meta.src } : {}) })).then(async (r) => ({ ok: r.ok, body: { ...(await r.json()), offline: r.headers.get('X-Marcheck-Offline') === '1' } })),
-  search: (q, f) => fetch('/api/search?' + qs({ q, ...f })).then((r) => r.json()),
-  filters: () => fetch('/api/filters').then((r) => r.json()),
-  nearby: (lat, lon) => fetch('/api/nearby?' + qs({ lat, lon })).then((r) => r.json()).then((j) => j.results),
+const api = {
+  places: () => fetch(BASE + '/api/places').then((r) => r.json()),
+  beach: (id) => fetch(BASE + '/api/beach/' + encodeURIComponent(id)).then(async (r) => ({ ok: r.ok, body: { ...(await r.json()), offline: r.headers.get('X-Marcheck-Offline') === '1', slowCopy: r.headers.get('X-Marcheck-Offline') === 'slow' } })),
+  point: (lat, lon, meta) => fetch(BASE + '/api/point?' + qs({ lat: lat.toFixed(5), lon: lon.toFixed(5), ...(meta ? { name: meta.name, muni: meta.muni, prov: meta.prov, ccaa: meta.ccaa, type: meta.type, src: meta.src } : {}) })).then(async (r) => ({ ok: r.ok, body: { ...(await r.json()), offline: r.headers.get('X-Marcheck-Offline') === '1', slowCopy: r.headers.get('X-Marcheck-Offline') === 'slow' } })),
+  search: (q, f) => fetch(BASE + '/api/search?' + qs({ q, ...f })).then((r) => r.json()),
+  filters: () => fetch(BASE + '/api/filters').then((r) => r.json()),
+  nearby: (lat, lon) => fetch(BASE + '/api/nearby?' + qs({ lat, lon })).then((r) => r.json()).then((j) => j.results),
 };
 
 let mode = MODES[location.hash.slice(1)] ? location.hash.slice(1) : store('mc-mode') || 'playa';
@@ -122,12 +124,13 @@ async function loadPlaces() {
     $('#demo-banner').hidden = !j.status.demo;
     // la ficha a pantalla completa empieza debajo del aviso de demostración
     document.documentElement.style.setProperty('--banner-h', j.status.demo ? $('#demo-banner').offsetHeight + 'px' : '0px');
-    const w = j.status.sources.weather.lastOk;
-    $('#home-status').textContent = w ? `Datos actualizados automáticamente. Última actualización: ${timeAgo(w)}. Previsiones de modelo, no mediciones.` : 'Obteniendo los primeros datos…';
+    const w = j.status.sources?.weather?.lastOk;
+    const err = j.status.sources?.weather?.lastError || j.status.sources?.marine?.lastError;
+    $('#home-status').textContent = w ? `Datos actualizados automáticamente. Última actualización: ${timeAgo(w)}${err ? ' (los proveedores no responden ahora mismo; se reintenta automáticamente)' : ''}. Previsiones de modelo, no mediciones.` : err ? 'Datos temporalmente no disponibles: ningún proveedor de datos responde ahora mismo. El servidor lo reintenta automáticamente.' : 'Obteniendo los primeros datos…';
     renderFeatured();
   } catch {
-    $('#home-status').textContent = window.MARCHECK_API
-      ? 'No se pudieron descargar los datos. Comprueba tu conexión. Si estás viendo este archivo dentro de una vista previa, descárgalo y ábrelo en tu navegador.'
+    $('#home-status').textContent = BASE
+      ? `No se pudo conectar con el servidor de MARCHECK (${BASE}). Comprueba tu conexión; si la web acaba de despertar, espera un minuto y recarga.`
       : 'No se pudo conectar con el servidor de MARCHECK.';
   }
 }
@@ -332,11 +335,13 @@ async function openPlace(id, quiet) {
   openId = id; openPoint = null;
   if (!quiet) showPanel('<p class="loading">Cargando…</p>');
   try {
-    const { ok, body: v } = await api.beach(id);
+    const { ok, body } = await api.beach(id);
     if (openId !== id) return;
-    if (!ok || v.unavailable) return showPanel(unavailable(v.error || v.reason));
+    const v = ok ? body : { ...body, unavailable: true };
+    if (openId !== id) return;
+    if (v.unavailable) return showPanel(unavailable(v.error || v.reason, v.serverError));
     showPanel(render(v));
-  } catch { if (openId === id) showPanel(unavailable('No se pudo cargar este lugar.')); }
+  } catch { if (openId === id) showPanel(unavailable('No se pudo cargar este lugar: no hay conexión con el servidor de MARCHECK.')); }
 }
 
 async function openSea(lat, lng, quiet, meta) {
@@ -345,15 +350,17 @@ async function openSea(lat, lng, quiet, meta) {
   openPoint = { lat, lng, meta }; openId = null;
   if (!quiet) showPanel('<p class="loading">Consultando la previsión de esta zona…</p>');
   try {
-    const { ok, body: v } = await api.point(lat, lng, meta);
+    const { ok, body } = await api.point(lat, lng, meta);
     if (!openPoint || openPoint.lat !== lat) return;
-    if (!ok || v.unavailable) return showPanel(unavailable(v.error || v.reason));
+    const v = ok ? body : { ...body, unavailable: true };
+    if (!openPoint || openPoint.lat !== lat) return;
+    if (v.unavailable) return showPanel(unavailable(v.error || v.reason, v.serverError));
     showPanel(render(v));
-  } catch { showPanel(unavailable('Datos temporalmente no disponibles.')); }
+  } catch { showPanel(unavailable('Datos temporalmente no disponibles: no hay conexión con el servidor de MARCHECK.')); }
 }
 
-function unavailable(msg) {
-  return `<div class="p-head"><h2>Sin datos</h2></div><div class="verdict lv-none"><h3><span class="dot"></span>${esc(msg || 'Datos temporalmente no disponibles')}</h3></div>`;
+function unavailable(msg, detail) {
+  return `<div class="p-head"><h2>Sin datos</h2></div><div class="verdict lv-none"><h3><span class="dot"></span>${esc(msg || 'Datos temporalmente no disponibles')}</h3>${detail ? `<p class="fine">Estado de los proveedores: ${esc(detail)}</p>` : ''}<p class="fine">No mostramos datos inventados. Vuelve a intentarlo en unos minutos.</p></div>`;
 }
 
 const tFmt = (t, tz, o) => new Intl.DateTimeFormat('es-ES', { timeZone: tz || 'Europe/Madrid', ...o }).format(new Date(t * 1000));
@@ -499,14 +506,17 @@ function render(v) {
   if (v.fallbackFrom) flags.push(`Datos de ${esc(v.name)}, el lugar más cercano (a ${fmt(v.fallbackFrom.km, 1)} km)`);
   if (g.marineRejectedKm) flags.push(`Sin datos de mar: el punto más cercano con datos está a ${fmt(g.marineRejectedKm, 0)} km`);
   else if (v.noMarine || v.onLand) flags.push('Sin datos de mar para este punto');
+  else if (v.marineError && n) flags.push(f.marine?.lastAvailableAt ? `Datos del mar no disponibles ahora: los proveedores no responden (última previsión ${timeAgo(f.marine.lastAvailableAt)}, demasiado antigua)` : 'Datos del mar temporalmente no disponibles: los proveedores no responden');
   else if (g.marine?.km > 2) flags.push(`Datos del mar de un punto a ${fmt(g.marine.km, 1)} km`);
   for (const [k, name, maxH] of [['marine', 'mar', 6], ['weather', 'tiempo', 3]]) {
     const x = f[k]; if (!x) continue;
     const old = x.fetchedAt && Date.now() - x.fetchedAt > maxH * 3600000;
-    if (x.sourceError && x.fetchedAt) flags.push(`La fuente de ${name} no responde: última previsión ${timeAgo(x.fetchedAt)}`);
+    if (x.sourceError && x.fetchedAt && x.stale) flags.push(`Los proveedores de ${name} no responden: se muestra la última previsión, obtenida ${timeAgo(x.fetchedAt)}`);
     else if ((x.stale || old) && x.fetchedAt) flags.push(`Datos de ${name} desactualizados (${timeAgo(x.fetchedAt)})`);
   }
+  if (v.slowCopy) flags.unshift('La conexión va lenta: se muestra la última copia guardada en este dispositivo. Se actualizará sola');
   if (v.offline || !navigator.onLine) flags.unshift('Sin conexión: es la última copia guardada en este dispositivo');
+  if (v.quotaNote) flags.push(esc(v.quotaNote));
 
   if (!n) {
     h += `<div class="sea-hero lv-none"><span class="sh-k">Estado del mar</span><span class="sh-v">Datos temporalmente no disponibles</span><span class="sh-h">Lo intentaremos de nuevo automáticamente.</span></div>`;
@@ -600,16 +610,30 @@ function sources(v) {
   const t = (x) => (x?.fetchedAt ? `${new Date(x.fetchedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} (${timeAgo(x.fetchedAt)})` : 'sin datos');
   return `<div class="src">
     <p><b>Tipo de dato:</b> previsiones de modelos numéricos. Esta versión no muestra mediciones de boyas.</p>
-    <p><b>Mar:</b> Open-Meteo Marine · actualizado ${t(f.marine)}</p>
-    <p><b>Tiempo:</b> Open-Meteo · actualizado ${t(f.weather)}</p>
+    <p><b>Mar:</b> ${esc(f.marine?.provider || 'sin proveedor disponible')} · actualizado ${t(f.marine)}</p>
+    <p><b>Tiempo:</b> ${esc(f.weather?.provider || 'sin proveedor disponible')} · actualizado ${t(f.weather)}</p>
+    <p class="muted small">Todas las consultas las hace el servidor de MARCHECK y se comparten entre usuarios. Si un proveedor falla, se usa otro compatible; si ninguno responde, se indica la antigüedad de la última previsión.</p>
     <p><b>Avisos:</b> AEMET Meteoalerta · comprobado ${t(f.warnings)}. Los avisos se asocian por provincia o litoral; consulta siempre <a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" rel="noopener">aemet.es</a>.</p>
-    <p>Catálogo y búsqueda de playas: © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ODbL), búsqueda en vivo con Photon (komoot).</p>
-    <p>Datos meteorológicos: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). MARCHECK no garantiza la seguridad de ninguna actividad.</p>
+    <p>Catálogo de playas: IGN (Nomenclátor Geográfico Básico, CC BY 4.0), listado oficial de playas de AEMET y © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ODbL); búsqueda en vivo con Photon (komoot).</p>
+    <p>${attribution(f)}. MARCHECK no garantiza la seguridad de ninguna actividad.</p>
   </div>`;
 }
 
+// Atribución obligatoria de cada proveedor que ha dado datos a esta ficha
+function attribution(f) {
+  const ids = new Set([f.marine?.providerId, f.weather?.providerId].filter(Boolean));
+  const out = [];
+  if ([...ids].some((x) => x.startsWith('copernicus'))) out.push('Generado con información del <a href="https://marine.copernicus.eu/" rel="noopener">Servicio Marino Copernicus de la UE</a>');
+  if (ids.has('noaa')) out.push('Oleaje: NOAA WaveWatch III, distribuido por <a href="https://www.pacioos.hawaii.edu/" rel="noopener">PacIOOS</a>');
+  if (ids.has('stormglass')) out.push('<a href="https://stormglass.io/" rel="noopener">Stormglass</a>');
+  if (ids.has('metno')) out.push('Datos de <a href="https://api.met.no/" rel="noopener">MET Norway</a> (CC BY 4.0)');
+  if (ids.has('aemet')) out.push('Información elaborada por la <a href="https://www.aemet.es/" rel="noopener">Agencia Estatal de Meteorología</a>');
+  if (ids.has('demo')) out.push('DATOS FICTICIOS de demostración');
+  return out.length ? out.join(' · ') : 'Sin proveedor de datos disponible ahora';
+}
+
 // ---------------- Aplicación instalable (PWA) ----------------
-const servedApp = !window.MARCHECK_API && /^https?:$/.test(location.protocol);
+const servedApp = !BASE && /^https?:$/.test(location.protocol);
 if (servedApp && 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }

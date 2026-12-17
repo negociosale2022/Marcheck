@@ -1,17 +1,20 @@
-// Núcleo de MARCHECK: estado en caché, actualización programada, puntos libres y vistas para la API.
+// Núcleo de MARCHECK: catálogo, búsqueda y vistas para la API. Los datos meteorológicos y marinos los obtiene
+// la pasarela (server/data/gateway.js) desde el servidor, con caché compartida y proveedores alternativos.
 import fs from 'node:fs';
 import path from 'node:path';
 import { config, SPAIN_BOUNDS } from './config.js';
-import { fetchBatch as omBatch } from './sources/openmeteo.js';
+import { viewData } from '../public/datacore.js';
 import { fetchWarnings as aemetFetch, warningsFor } from './sources/aemet.js';
-import { demoBatch, DEMO_WARNINGS } from './demo.js';
+import { DEMO_WARNINGS } from './demo.js';
+import { Gateway } from './data/gateway.js';
+import { CoastGrid, cellOf } from './data/grid.js';
+import { buildProviders } from './data/setup.js';
 
-const fetchBatch = config.demo ? demoBatch : omBatch;
 const fetchWarnings = config.demo ? async () => DEMO_WARNINGS : aemetFetch;
 
 import { buildIndex, search as searchIndex, filterOptions, nearby as nearbyList, norm, sameBeach } from '../public/search.js';
 
-const CACHE_FILE = path.join(config.dataDir, 'cache.json');
+const CACHE_FILE = path.join(config.dataDir, 'warnings.json');
 // Lugares destacados: se actualizan de forma programada y aparecen con color en el mapa.
 const catalog = JSON.parse(fs.readFileSync(path.join(config.dataDir, 'catalog.json'), 'utf8')).places;
 // Catálogo completo (OpenStreetMap), generado con scripts/build-catalog.mjs. Sus datos se piden al abrirlos y se cachean por zona.
@@ -30,7 +33,7 @@ function loadBeaches() {
   for (const e of osm) {
     // Si coincide con un lugar destacado (mismo nombre a menos de 2 km), se fusiona: se añaden sus nombres alternativos.
     const twin = out.find((p) => p.featured && sameBeach(p, e));
-    if (twin) { twin.alt = [...new Set([...(twin.alt || []), ...e.alt, ...(e.name !== twin.name ? [e.name] : [])])]; twin.osmId = e.id; if (!twin.muniCode) twin.muniCode = e.muniCode; continue; }
+    if (twin) { twin.alt = [...new Set([...(twin.alt || []), ...e.alt, ...(e.name !== twin.name ? [e.name] : [])])]; twin.osmId = e.id; (twin.aliases ||= []).push(e.id); if (!twin.muniCode) twin.muniCode = e.muniCode; continue; }
     out.push(e);
   }
   console.log(`Catálogo: ${out.length} lugares (${catalog.length} destacados).`);
@@ -46,94 +49,62 @@ export function searchLocalities(q, f, limit = 6) {
 const slim = (e) => ({ approx: !!e.approx, status: e.status || 'abierta', id: e.id, name: e.name, alt: e.alt, muni: e.muni, prov: e.prov, ccaa: e.ccaa, island: e.island, lat: e.lat, lon: e.lon, type: e.type, featured: !!e.featured, src: e.src });
 export const filterLists = () => filters;
 export const nearbyPlaces = (lat, lon, km = 12, n = 15) => nearbyList(allPlaces, lat, lon, km, n).map((e) => ({ ...slim(e), distKm: e.distKm }));
-export const findPlace = (id) => allPlaces.find((p) => p.id === id);
+const byId = new Map();
+for (const p of allPlaces) { byId.set(p.id, p); for (const a of p.aliases || []) if (!byId.has(a)) byId.set(a, p); }
+// Busca por identificador (también los de OpenStreetMap que se fusionaron con un lugar destacado)
+export const findPlace = (id) => byId.get(id);
 
-const blankMeta = () => ({ lastOk: null, lastAttempt: null, lastError: null, lastErrorAt: null, consecutiveErrors: 0 });
-const state = {
-  marine: {}, weather: {}, warnings: [],
-  meta: { marine: blankMeta(), weather: blankMeta(), warnings: blankMeta() },
-  usage: { day: '', calls: 0, pointLocations: 0 },
-};
-const points = new Map(); // celda -> { at, marine, weather }
-const inflight = new Map();
-
-// ---------- persistencia ----------
-export function load() {
-  try {
-    const s = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'));
-    if (!!s.demo !== config.demo) return; // nunca mezclar datos de demo con reales
-    Object.assign(state, s);
-    log(`Caché cargada (${Object.keys(state.marine).length} ubicaciones).`);
-  } catch { /* primera ejecución */ }
-}
-function save() {
-  try {
-    fs.mkdirSync(config.dataDir, { recursive: true });
-    const tmp = CACHE_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ ...state, demo: config.demo }));
-    fs.renameSync(tmp, CACHE_FILE);
-  } catch (e) { log('No se pudo guardar la caché: ' + e.message); }
-}
 
 function log(msg) { console.log(`[${new Date().toISOString()}] ${msg}`); }
 
-function countUsage(n) {
-  const day = new Date().toISOString().slice(0, 10);
-  if (state.usage.day !== day) state.usage = { day, calls: 0, pointLocations: 0 };
-  state.usage.calls += n;
-}
+// ---------- pasarela de datos (caché compartida + proveedores) ----------
+const { providers, chains } = buildProviders(config, log);
+export const gateway = new Gateway({
+  providers, chains, dataDir: config.dataDir, log,
+  ttlMin: { marine: config.marineRefreshMin, weather: config.weatherRefreshMin },
+});
+const grid = new CoastGrid({
+  gateway, featured: catalog, places: allPlaces, log,
+  ttlMin: { marine: config.marineRefreshMin, weather: config.weatherRefreshMin },
+  dynamic: { maxCells: 3000, perIpPerDay: config.dynamicPerIpPerDay, perDay: config.dynamicPerDay },
+});
 
-// ---------- actualización programada del catálogo ----------
-async function refreshKind(kind) {
-  const meta = state.meta[kind];
-  meta.lastAttempt = Date.now();
-  try {
-    // Punto de consulta de la previsión: qLat/qLon (en el agua, cerca de la playa); la ficha mide distancias desde la playa.
-    const res = await fetchBatch(kind, catalog.map((p) => ({ lat: p.qLat ?? p.lat, lon: p.qLon ?? p.lon })));
-    countUsage(catalog.length);
-    let ok = 0;
-    res.forEach((r, i) => { if (r) { state[kind][catalog[i].id] = r; if (r.hasData) ok++; } });
-    meta.lastOk = Date.now(); meta.consecutiveErrors = 0; meta.lastError = null;
-    log(`${kind}: ${ok}/${catalog.length} ubicaciones con datos.`);
-  } catch (e) {
-    meta.lastError = e.message; meta.lastErrorAt = Date.now(); meta.consecutiveErrors++;
-    log(`ERROR ${kind}: ${e.message}`);
-  }
-  save();
-  return meta.consecutiveErrors === 0;
+// ---------- avisos oficiales de AEMET ----------
+const blankMeta = () => ({ lastOk: null, lastAttempt: null, lastError: null, lastErrorAt: null, consecutiveErrors: 0 });
+const warn = { list: [], meta: blankMeta() };
+function loadWarnings() {
+  try { const s = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')); if (!!s.demo === config.demo) Object.assign(warn, { list: s.list, meta: s.meta }); } catch { /* primera ejecución */ }
 }
-
+function saveWarnings() {
+  try { fs.mkdirSync(config.dataDir, { recursive: true }); fs.writeFileSync(CACHE_FILE + '.tmp', JSON.stringify({ ...warn, demo: config.demo })); fs.renameSync(CACHE_FILE + '.tmp', CACHE_FILE); } catch (e) { log('No se pudieron guardar los avisos: ' + e.message); }
+}
 async function refreshWarnings() {
-  const meta = state.meta.warnings;
+  const meta = warn.meta;
   meta.lastAttempt = Date.now();
   try {
-    state.warnings = await fetchWarnings();
+    warn.list = await fetchWarnings();
     meta.lastOk = Date.now(); meta.consecutiveErrors = 0; meta.lastError = null;
-    log(`avisos: ${state.warnings.length} avisos activos en España.`);
+    log(`avisos: ${warn.list.length} avisos activos en España.`);
   } catch (e) {
     meta.lastError = e.message; meta.lastErrorAt = Date.now(); meta.consecutiveErrors++;
     log(`ERROR avisos: ${e.message}`);
   }
-  save();
+  saveWarnings();
   return meta.consecutiveErrors === 0;
 }
 
-function schedule(fn, minutes, lastOk) {
-  // Primera ejecución: inmediata si la caché es vieja; si no, cuando toque.
-  const due = lastOk ? Math.max(0, lastOk + minutes * 60000 - Date.now()) : 0;
-  // Si la fuente falla, se reintenta antes (cada 10 min como máximo) sin saturarla.
-  setTimeout(function tick() {
-    fn().then((ok) => setTimeout(tick, (ok ? minutes : Math.min(10, minutes)) * 60000), () => setTimeout(tick, 10 * 60000));
-  }, due + Math.random() * 5000);
-}
-
+let started = false;
 export function start() {
-  load();
-  schedule(() => refreshKind('weather'), config.weatherRefreshMin, state.meta.weather.lastOk);
-  schedule(() => refreshKind('marine'), config.marineRefreshMin, state.meta.marine.lastOk);
-  schedule(refreshWarnings, config.warningsRefreshMin, state.meta.warnings.lastOk);
-  // Limpieza de puntos caducados
-  setInterval(() => { const lim = Date.now() - config.pointTtlMin * 60000; for (const [k, v] of points) if (v.at < lim) points.delete(k); }, 10 * 60000).unref();
+  if (started) return; started = true;
+  loadWarnings();
+  const due = warn.meta.lastOk ? Math.max(0, warn.meta.lastOk + config.warningsRefreshMin * 60000 - Date.now()) : 0;
+  setTimeout(function tick() {
+    refreshWarnings().then((ok) => setTimeout(tick, (ok ? config.warningsRefreshMin : Math.min(10, config.warningsRefreshMin)) * 60000));
+  }, due + Math.random() * 3000);
+  grid.start(config.schedulerTickMs);
+  log(`Malla costera: ${grid.fixed.length} ubicaciones fijas (85 destacadas + zonas del catálogo de ${allPlaces.length} lugares).`);
+  const bye = () => { gateway.persist(); saveWarnings(); process.exit(0); };
+  process.once('SIGTERM', bye); process.once('SIGINT', bye);
 }
 
 // ---------- construcción de vistas ----------
@@ -144,70 +115,68 @@ export function distKm(a, b, c, d) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-function freshness(kind, fetchedAt) {
-  const limitH = { marine: config.staleMarineH, weather: config.staleWeatherH, warnings: config.staleWarningsH }[kind];
-  const meta = state.meta[kind];
-  const ageH = fetchedAt ? (Date.now() - fetchedAt) / 3600000 : null;
+const STALE_H = { marine: config.staleMarineH, weather: config.staleWeatherH, warnings: config.staleWarningsH };
+const MAX_H = { marine: config.maxMarineH, weather: config.maxWeatherH };
+const ageH = (e) => (e?.fetchedAt ? (Date.now() - e.fetchedAt) / 3600000 : Infinity);
+// Una entrada solo se usa si existe y no es demasiado antigua. Nunca se presenta un dato viejo como actual.
+const usable = (kind, e) => (e && !e.missing && Array.isArray(e.series) && ageH(e) <= MAX_H[kind] ? e : null);
+const madrid = (ms) => new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+
+function freshness(kind, e) {
+  const ok = usable(kind, e);
   return {
-    fetchedAt: fetchedAt || null,
-    stale: ageH === null || ageH > limitH,
-    sourceError: meta.consecutiveErrors > 0 ? meta.lastError : null,
+    fetchedAt: ok?.fetchedAt || null,
+    stale: !ok || ageH(ok) > STALE_H[kind],
+    sourceError: e?.missing ? e.error : e?.lastError || null,
+    provider: ok?.providerLabel || null,
+    providerId: ok?.provider || null,
+    lastAvailableAt: e?.fetchedAt || null, // aunque sea demasiado antigua para mostrarse
   };
 }
 
-function merge(marine, weather) {
-  const byT = new Map();
-  for (const s of marine?.series || []) byT.set(s.t, { ...s });
-  for (const s of weather?.series || []) byT.set(s.t, { ...(byT.get(s.t) || { t: s.t }), ...s });
-  return [...byT.values()].sort((a, b) => a.t - b.t);
-}
-
-export const MARINE_MAX_KM = 15;
-export function buildView(place, marineIn, weather, fetched, extra = {}) {
-  const nowT = Date.now() / 1000;
-  // Datos de mar de un punto demasiado lejano: no se usan para esta ubicación (p. ej., playas de río o embalse).
-  const farKm = marineIn?.hasData ? distKm(place.lat, place.lon, marineIn.gridLat, marineIn.gridLon) : 0;
-  const marine = farKm > MARINE_MAX_KM ? null : marineIn;
-  const all = merge(marine, weather);
-  const idx = all.findLastIndex((s) => s.t <= nowT);
-  const now = idx >= 0 && nowT - all[idx].t < 3 * 3600 ? all[idx] : null; // sin datos si la serie no cubre la hora actual
-  const hours = all.filter((s) => s.t >= nowT - 26 * 3600 && s.t <= nowT + 49 * 3600);
-  const gm = marine?.hasData ? { lat: marine.gridLat, lon: marine.gridLon, km: +distKm(place.lat, place.lon, marine.gridLat, marine.gridLon).toFixed(1) } : null;
-  const gw = weather?.hasData ? { lat: weather.gridLat, lon: weather.gridLon, km: +distKm(place.lat, place.lon, weather.gridLat, weather.gridLon).toFixed(1) } : null;
+export { MARINE_MAX_KM } from '../public/datacore.js';
+export function buildView(place, mEntry, wEntry, extra = {}) {
+  const m = usable('marine', mEntry), w = usable('weather', wEntry);
+  const { now, hours, grid: g } = viewData(place, m, w);
   return {
     ...place,
     ...extra,
     dataKind: 'forecast', // siempre previsión de modelo; ninguna medición en esta versión
-    now: now && { ...now, marineAvailable: !!marine?.hasData, weatherAvailable: !!weather?.hasData },
-    hours,
-    grid: { marine: gm, weather: gw, marineRejectedKm: farKm > MARINE_MAX_KM ? +farKm.toFixed(1) : null },
-    warnings: warningsFor(state.warnings, place.warnKeys),
-    freshness: {
-      marine: freshness('marine', fetched.marine),
-      weather: freshness('weather', fetched.weather),
-      warnings: freshness('warnings', state.meta.warnings.lastOk),
-    },
+    now, hours, grid: g,
+    warnings: warningsFor(warn.list, place.warnKeys),
+    freshness: { marine: freshness('marine', mEntry), weather: freshness('weather', wEntry), warnings: { fetchedAt: warn.meta.lastOk, stale: !warn.meta.lastOk || (Date.now() - warn.meta.lastOk) / 3600000 > STALE_H.warnings, sourceError: warn.meta.consecutiveErrors ? warn.meta.lastError : null } },
+    noMarine: !!m && !m.hasData, // el proveedor responde, pero no hay mar en este punto (tierra)
+    marineError: !m && !!(mEntry?.missing || mEntry?.lastError || !mEntry),
     demo: config.demo,
   };
 }
 
+const seaPointFor = (pt) => { const s = gateway.meta.seaPoint[Gateway.key('marine', pt)]; return s ? { ...pt, lat: s.lat, lon: s.lon } : pt; };
+const featuredPoint = (p) => grid.pointForPlace(p);
+
+// Lugar destacado, solo desde la caché (no consulta a ningún proveedor). Lo usa el listado de la portada.
 export function placeView(id) {
   const p = catalog.find((x) => x.id === id);
   if (!p) return null;
-  return buildView(p, state.marine[id], state.weather[id], { marine: state.meta.marine.lastOk && state.marine[id] ? state.meta.marine.lastOk : null, weather: state.meta.weather.lastOk && state.weather[id] ? state.meta.weather.lastOk : null });
+  const pt = featuredPoint(p);
+  return buildView(p, gateway.peek('marine', seaPointFor(pt)), gateway.peek('weather', pt));
 }
 
+let sumCache = { at: 0, data: null };
 export function summaries() {
-  return catalog.map((p) => {
+  if (sumCache.data && Date.now() - sumCache.at < 60000) return sumCache.data;
+  const data = catalog.map((p) => {
     const v = placeView(p.id);
     const n = v.now;
     return {
-      id: p.id, name: p.name, place: p.place, region: p.region, zone: p.zone, type: p.type, lat: p.lat, lon: p.lon, facing: p.facing,
+      id: p.id, name: p.name, place: p.place, region: p.region, zone: p.zone, type: p.type, lat: p.lat, lon: p.lon, qLat: p.qLat, qLon: p.qLon, facing: p.facing,
       muni: p.muni, prov: p.prov, ccaa: p.ccaa, island: p.island, status: p.status,
       now: n && { waveHeight: n.waveHeight, wavePeriod: n.wavePeriod, sst: n.sst, curVel: n.curVel, airTemp: n.airTemp, wind: n.wind, gust: n.gust, windDir: n.windDir, precipProb: n.precipProb },
       warnings: v.warnings.map((w) => ({ level: w.level, from: w.from, to: w.to })),
     };
   });
+  sumCache = { at: Date.now(), data };
+  return data;
 }
 
 export function nearestPlace(lat, lon) {
@@ -216,15 +185,15 @@ export function nearestPlace(lat, lon) {
   return { place: best, km: bd };
 }
 
-// ---------- puntos libres del mapa ----------
+// ---------- protección contra abusos ----------
 const ipHits = new Map();
-export function rateLimited(ip) {
+export function rateLimited(ip, max = config.pointPerIpPerMin) {
   const m = Math.floor(Date.now() / 60000);
   const k = `${ip}|${m}`;
   const n = (ipHits.get(k) || 0) + 1;
   ipHits.set(k, n);
-  if (ipHits.size > 5000) for (const key of ipHits.keys()) if (!key.endsWith(`|${m}`)) ipHits.delete(key);
-  return n > config.pointPerIpPerMin;
+  if (ipHits.size > 20000) for (const key of ipHits.keys()) if (!key.endsWith(`|${m}`)) ipHits.delete(key);
+  return n > max;
 }
 
 export function inSpain(lat, lon) {
@@ -232,82 +201,92 @@ export function inSpain(lat, lon) {
   return lat >= b.minLat && lat <= b.maxLat && lon >= b.minLon && lon <= b.maxLon;
 }
 
-// Busca datos de mar en la celda de la ubicación y, si es tierra, en anillos de celdas vecinas (≈10 y 20 km).
-const RINGS = [[[0, 0]],
-  [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]],
-  [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [-1, 2], [1, -2], [-1, -2], [2, 2], [2, -2], [-2, 2], [-2, -2]]];
-async function marineNear(lat, lon, cLat, cLon) {
-  const g = config.pointGridDeg;
-  for (const ring of RINGS) {
-    const pts = ring.map(([a, b]) => ({ lat: +(cLat + a * g).toFixed(3), lon: +(cLon + b * g).toFixed(3) }));
-    const res = await fetchBatch('marine', pts);
-    countUsage(pts.length);
-    const ok = res.filter((r) => r?.hasData).map((r) => ({ r, d: distKm(lat, lon, r.gridLat, r.gridLon) })).sort((a, b) => a.d - b.d);
-    if (ok.length) return ok[0].r;
-  }
-  return { hasData: false, series: [] };
+// Datos de un punto: los lugares del catálogo usan su ubicación de la malla precalculada (casi siempre ya en caché);
+// los puntos libres, su celda de 0,1° (con límites diarios por usuario).
+async function fetchFor(pt) {
+  const [m, w] = await Promise.all([grid.marine(pt, { waitMs: 12000 }), gateway.get('weather', pt, { waitMs: 12000 })]);
+  return { m, w };
 }
 
-// meta: datos del lugar (nombre, municipio…) cuando se abre una playa del catálogo o un resultado de búsqueda.
-export async function pointView(lat, lon, meta = null) {
-  const g = config.pointGridDeg;
-  const cLat = +(Math.round(lat / g) * g).toFixed(3), cLon = +(Math.round(lon / g) * g).toFixed(3);
-  const key = `${cLat},${cLon}`;
+function noDataReply(base, m, w) {
+  const last = Math.max(m?.fetchedAt || 0, w?.fetchedAt || 0);
+  const errs = [...new Set([m?.missing ? m.error : m?.lastError, w?.missing ? w.error : w?.lastError].filter(Boolean))];
+  return {
+    unavailable: true,
+    reason: last
+      ? `Ningún proveedor de datos responde ahora mismo. La última previsión disponible es del ${madrid(last)} y es demasiado antigua para mostrarla como actual.`
+      : 'Ningún proveedor de datos ha podido dar la previsión de esta zona todavía. El servidor lo reintentará automáticamente.',
+    lastAvailableAt: last || null,
+    serverError: errs.join(' · ') || null,
+    name: base.name,
+  };
+}
+
+export async function pointView(lat, lon, meta = null, ip = '') {
+  const cell = cellOf(lat, lon);
+  const key = `${cell.lat},${cell.lon}`;
   const near = nearestPlace(lat, lon);
   const base = meta ? {
     ...meta, place: [meta.muni, meta.island && meta.island !== meta.muni ? meta.island : '', meta.prov].filter(Boolean).join(' · ') || meta.place || '',
     region: meta.ccaa || '', zone: near.place.zone, tz: near.place.tz, warnKeys: near.place.warnKeys, facing: null,
   } : {
-    id: `punto-${key}`, name: 'Punto en el mar', place: near.km < 40 ? `Cerca de ${near.place.name}` : 'Punto seleccionado en el mapa',
+    id: `punto-${key}`, name: 'Punto en el mar', place: near.km < 40 ? `Cerca de ${near.place.name}` : 'Punto seleccionado',
     region: near.km < 40 ? near.place.ccaa || near.place.region : '', zone: near.place.zone, type: 'punto', lat, lon, tz: near.place.tz, warnKeys: near.place.warnKeys, facing: null,
   };
-  let entry = points.get(key);
-  const fresh = entry && Date.now() - entry.at < config.pointTtlMin * 60000;
-  if (!fresh) {
-    if (!inflight.has(key)) {
-      const today = new Date().toISOString().slice(0, 10);
-      if (state.usage.day === today && state.usage.pointLocations >= config.pointDailyBudget) {
-        if (near.km <= 30) return { ...placeView(near.place.id), fallbackFrom: { lat, lon, km: +near.km.toFixed(1), reason: 'budget' } };
-        return { unavailable: true, reason: 'Datos temporalmente no disponibles para esta zona. Prueba con una playa destacada.' };
-      }
-      inflight.set(key, (async () => {
-        const [m, w] = await Promise.all([marineNear(cLat, cLon, cLat, cLon), fetchBatch('weather', [{ lat: cLat, lon: cLon }])]);
-        countUsage(1);
-        state.usage.pointLocations++;
-        const e = { at: Date.now(), marine: m, weather: w[0] };
-        points.set(key, e);
-        if (points.size > config.pointCacheMax) points.delete(points.keys().next().value);
-        return e;
-      })().finally(() => inflight.delete(key)));
-    }
-    try { entry = await inflight.get(key); } catch (e) {
-      if (!entry) return { unavailable: true, reason: 'Datos temporalmente no disponibles (la fuente no responde).' };
+  const pt = meta?.catalogPoint || { ...cell, muniCode: meta?.muniCode, tz: base.tz };
+  if (!meta?.catalogPoint) {
+    const allow = grid.allowDynamic(pt, ip);
+    if (!allow.ok) {
+      if (near.km <= 30) return { ...placeView(near.place.id), fallbackFrom: { lat, lon, km: +near.km.toFixed(1), reason: 'quota' }, quotaNote: allow.reason };
+      return { unavailable: true, reason: allow.reason };
     }
   }
-  const view = buildView({ ...base, lat, lon }, entry.marine, entry.weather, { marine: entry.at, weather: entry.at }, { cell: { lat: cLat, lon: cLon } });
-  if (!entry.marine?.hasData) view.noMarine = true;
-  return view;
+  const { m, w } = await fetchFor(pt);
+  if (!usable('marine', m) && !usable('weather', w)) return noDataReply(base, m, w);
+  return buildView({ ...base, lat, lon }, m, w, { cell });
 }
 
-// Playa del catálogo: si es destacada, sus datos programados; si no, la previsión de su zona.
-export async function beachView(id) {
+// Playa del catálogo: destacada (sus datos programados) o del catálogo completo (la celda precalculada de su zona).
+export async function beachView(id, ip = '') {
   const p = findPlace(id);
   if (!p) return null;
   const trust = { status: p.status || 'abierta', notes: p.notes || [], sources: p.src || [] };
-  if (p.featured) return { ...placeView(p.id), alt: p.alt, ...trust };
-  return pointView(p.lat, p.lon, { id: p.id, name: p.name, alt: p.alt, muni: p.muni, prov: p.prov, ccaa: p.ccaa, island: p.island, type: p.type, src: Array.isArray(p.src) ? p.src[0] : p.src, ...trust });
+  if (p.featured) {
+    const pt = featuredPoint(p);
+    const { m, w } = await fetchFor(pt);
+    if (!usable('marine', m) && !usable('weather', w)) return noDataReply(p, m, w);
+    return { ...buildView(p, m, w), alt: p.alt, ...trust };
+  }
+  return pointView(p.lat, p.lon, { id: p.id, name: p.name, alt: p.alt, muni: p.muni, prov: p.prov, ccaa: p.ccaa, island: p.island, type: p.type, src: Array.isArray(p.src) ? p.src[0] : p.src, muniCode: p.muniCode, catalogPoint: grid.pointForPlace(p), ...trust }, ip);
 }
 
+// Estado reducido para la portada (sin detalles internos de proveedores)
+export function publicStatus() { const s = status(); return { demo: s.demo, sources: s.sources, catalogSize: s.catalogSize, searchCatalogSize: s.searchCatalogSize, serverTime: s.serverTime }; }
+
+// ---------- estado (para /api/status y la portada) ----------
 export function status() {
+  const d = gateway.status();
+  const kindState = (kind) => {
+    let lastOk = 0;
+    for (const p of grid.fixed) { const e = kind === 'marine' ? gateway.peek('marine', seaPointFor(p)) : gateway.peek('weather', p); if (e?.hasData && e.fetchedAt > lastOk) lastOk = e.fetchedAt; }
+    const chain = d.chains[kind].map((id) => d.providers[id]);
+    const allDown = chain.length && chain.every((p) => p.breaker.state === 'open');
+    const lastErr = chain.map((p) => p.breaker.lastError).filter(Boolean)[0] || null;
+    return {
+      lastOk: lastOk || null, lastError: allDown || !lastOk ? lastErr : null,
+      refreshMin: kind === 'marine' ? config.marineRefreshMin : config.weatherRefreshMin,
+      provider: chain.map((p) => p.label).join(' → ') || 'ninguno',
+    };
+  };
   return {
     demo: config.demo,
     sources: {
-      marine: { ...state.meta.marine, refreshMin: config.marineRefreshMin, provider: 'Open-Meteo Marine (previsión de modelo)' },
-      weather: { ...state.meta.weather, refreshMin: config.weatherRefreshMin, provider: 'Open-Meteo Forecast (previsión de modelo)' },
-      warnings: { ...state.meta.warnings, refreshMin: config.warningsRefreshMin, provider: 'AEMET Meteoalerta (RSS)', count: state.warnings.length },
+      marine: kindState('marine'),
+      weather: kindState('weather'),
+      warnings: { ...warn.meta, refreshMin: config.warningsRefreshMin, provider: 'AEMET Meteoalerta (RSS)', count: warn.list.length },
     },
-    usageToday: state.usage,
-    pointCacheSize: points.size,
+    data: d,
+    grid: { fixedLocations: grid.fixed.length, dynamicLocations: grid.dyn.size, newZonesToday: grid.dynDay.n },
     catalogSize: catalog.length,
     searchCatalogSize: allPlaces.length,
     serverTime: Date.now(),

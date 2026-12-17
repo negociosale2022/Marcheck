@@ -1,9 +1,15 @@
 # Render (https://render.com): «New + → Blueprint» con este repositorio crea el servicio automáticamente.
+# Se construye con el Dockerfile (Node.js 22 + Python 3.13 con Copernicus Marine Toolbox).
+# Las claves se piden al crear el servicio (sync: false) y se guardan cifradas en Render: nunca en el repositorio.
+# Todos los proveedores de datos son gratuitos. Plan recomendado: «starter» (7 $/mes, no se duerme).
+# El plan «free» también funciona, pero se duerme tras 15 min sin visitas (ver PUBLICAR.md).
 services:
   - type: web
     name: marcheck
     runtime: docker
-    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
     region: frankfurt
     healthCheckPath: /healthz
     autoDeploy: true
@@ -12,5 +18,13 @@ services:
         value: production
       - key: SITE_URL            # cámbialo si usas tu propio dominio
         value: https://marcheck.onrender.com
-      - key: CONTACT_EMAIL       # se envía a Open-Meteo y AEMET en el User-Agent
+      - key: CONTACT_EMAIL       # obligatorio para MET Norway (identifica la app en el User-Agent)
+        sync: false
+      - key: COPERNICUS_USERNAME # registro gratuito en https://marine.copernicus.eu (fuente marina principal)
+        sync: false
+      - key: COPERNICUS_PASSWORD
+        sync: false
+      - key: AEMET_API_KEY       # gratuita: https://opendata.aemet.es (alternativa oficial para el tiempo)
+        sync: false
+      - key: STORMGLASS_API_KEY  # OPCIONAL y de pago: déjala vacía si no la contratas
         sync: false

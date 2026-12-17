@@ -24,25 +24,25 @@ Leyenda: ✅ funciona y está probado · ⚠️ programado, pero **sin probar co
 | Fichas con datos ordenados según la modalidad | ✅ | Números grandes, una palabra clave y una explicación breve |
 | Valoraciones orientativas por actividad | ✅ | Con pruebas automáticas. Nunca garantizan la seguridad |
 | Avisos oficiales por encima de cualquier valoración | ✅ | Probado con avisos simulados |
-| Actualización programada, caché en disco y límite de peticiones | ✅ | Probado en modo demostración |
-| Detección de fallos de fuente, dato antiguo con su antigüedad y «Datos temporalmente no disponibles» | ✅ | Probado sin conexión a las fuentes |
-| **Descarga real de Open-Meteo (oleaje, tiempo, mareas, corrientes y temperatura del agua)** | ⚠️ | El entorno donde se desarrolló no tenía acceso a internet. Hay que confirmarla en el primer despliegue (ver «Primera comprobación») |
+| **Sistema de datos v2: todas las consultas desde el servidor, caché compartida, proveedores alternativos automáticos** | ✅ | Ver `PROVEEDORES.md` y `PRUEBAS.md`. Probado con un simulador de cada API |
+| Detección de 429, 500, 502, 503 y tiempos de espera; Retry-After; circuit breaker; última previsión con su antigüedad | ✅ | Probado con fallos simulados (`test/upstream.test.js`) |
+| **Descarga real de cada proveedor (Copernicus Marine, NOAA, MET Norway, AEMET OpenData)** | ⚠️ | El entorno de desarrollo no tiene acceso a esas APIs. Los formatos se han reproducido de su documentación (Copernicus: con el lector real y datos sintéticos). Hay que confirmarlos en el primer despliegue (ver «Primera comprobación») |
 | **Avisos reales de AEMET (RSS de Meteoalerta)** | ⚠️ | El formato de los títulos se ha deducido de la documentación de AEMET. Hay que confirmarlo en el primer despliegue |
 | Asociación de avisos a cada playa | ⚠️ | Se hace por palabras clave de provincia, isla o litoral. Es aproximada: lo correcto es cruzar los polígonos CAP (ver hoja de ruta) |
 | Coordenadas del catálogo | ✅ | Tomadas del IGN, de OSM o de AEMET (en ese orden). Las previsiones de los lugares destacados se piden en un punto en el agua (`qLat`/`qLon`); las del resto, en la coordenada de cada lugar, con la distancia al punto de malla indicada en la ficha |
 | Mediciones reales (boyas) | ❌ | Esta versión **solo muestra previsiones de modelo** y lo indica en cada ficha |
 | Visibilidad submarina | ❌ | No hay una fuente abierta fiable. La ficha dice «Sin datos fiables» |
-| Probabilidad de lluvia | ⚠️ | Se muestra cuando Open-Meteo la ofrece para esa hora |
+| Probabilidad de lluvia | ⚠️ | MET Norway (proveedor principal del tiempo) no la da en España: sale «Sin datos». Solo aparece si el tiempo viene de AEMET |
+| Sin Open-Meteo | ✅ | Ninguna consulta a Open-Meteo. Todos los proveedores son gratuitos (Stormglass, opcional) |
+| Mareas con el proveedor alternativo de oleaje (Stormglass) | ⚠️ | No se piden (costaría otra petición por zona): si el oleaje viene de Stormglass, las mareas salen «sin datos» |
 
 ## Qué necesitas hacer tú
 
-1. **Un servidor que esté siempre encendido**, con Node.js 20 o superior. No sirve un alojamiento «serverless», porque la actualización programada vive dentro del proceso. Opciones sencillas: un VPS (Hetzner, OVH, DigitalOcean…), Render, Railway o Fly.io (con Docker, ver abajo). Con 512 MB de RAM basta.
-2. **Disco persistente** para la carpeta `data/`, donde se guarda la caché (`cache.json`). Si se pierde, simplemente se vuelve a descargar.
+1. **Un servidor que esté siempre encendido**, con Node.js 20 o superior. No sirve un alojamiento «serverless», porque la actualización programada vive dentro del proceso. Opciones sencillas: un VPS (Hetzner, OVH, DigitalOcean…), Render, Railway o Fly.io (con Docker, ver abajo). Con 512 MB de RAM debería bastar (ver memoria en `PROVEEDORES.md`).
+2. **Disco persistente** para la carpeta `data/` (opcional): guarda la caché compartida (`store.json`) y los avisos (`warnings.json`). Sin disco, al reiniciar el servidor se vuelven a pedir los datos (unos minutos).
 3. **Un dominio con HTTPS** (opcional, pero recomendado). Lo da el propio proveedor o un proxy como Caddy o Nginx.
-4. **Open-Meteo:**
-   - Sin clave, el uso gratuito es **solo para fines no comerciales**, con un límite de unas 10.000 llamadas al día. Con la configuración por defecto, MARCHECK usa unas 2.700 llamadas al día para el catálogo y como máximo unas 5.000 para las demás playas y zonas consultadas.
-   - **Si MARCHECK lleva publicidad, tiene una empresa detrás o la usa una empresa de actividades, necesitas el plan comercial de Open-Meteo** (open-meteo.com/en/pricing). Pon la clave en `OPEN_METEO_API_KEY`: el servidor cambia solo a los servidores de pago.
-5. **AEMET:** no hace falta ninguna clave, porque se usa el canal RSS público de avisos.
+4. **Proveedores de datos:** ver **`PROVEEDORES.md`**. Todos gratuitos: `COPERNICUS_USERNAME` y `COPERNICUS_PASSWORD` (registro gratuito, fuente marina), `AEMET_API_KEY` (gratuita) y `CONTACT_EMAIL` (obligatorio para MET Norway). Stormglass es opcional y de pago.
+5. **AEMET:** los avisos usan el RSS público (sin clave). La clave gratuita de AEMET OpenData solo hace falta para usar su predicción municipal como alternativa.
 6. **Sin mapa:** la aplicación no usa ningún proveedor de mapas ni teselas.
 7. **Correo de contacto:** pon `CONTACT_EMAIL`. Va en la cabecera User-Agent para que los proveedores puedan avisarte si hay algún problema.
 8. **Textos legales:** antes de abrir al público, prepara un aviso legal y una política de privacidad. La app no usa cookies ni pide registro; solo guarda en el navegador la última modalidad elegida.
@@ -51,7 +51,7 @@ Leyenda: ✅ funciona y está probado · ⚠️ programado, pero **sin probar co
 
 **Diseño móvil (≤ 819 px):** barra inferior con las cuatro modalidades al alcance del pulgar; buscador grande (58 px de alto, letra de 18 px para que el iPhone no amplíe la pantalla); ficha a pantalla completa con el botón «Cerrar» abajo a la derecha; el botón «atrás» del teléfono cierra la ficha; todos los elementos táctiles miden al menos 44 × 44 px; márgenes para la muesca y la barra de gestos (`safe-area-inset`). En horizontal, las cinco cifras principales se ven en una fila. Tablets en vertical: contenido centrado; en horizontal y ordenador: ficha lateral como antes.
 
-**Comprobado automáticamente** (`test/ui/audit2.py`) en iPhone SE, iPhone 15, iPhone 15 Pro Max, Galaxy S8, Pixel 7, un Android de 320 px, iPad mini y Galaxy Tab, en vertical y horizontal, y en ordenador: sin desplazamiento horizontal, sin botones de menos de 44 px, sin texto de menos de 12 px, resumen del mar visible al abrir la ficha, apartados desplegables, barra inferior y botón «atrás».
+**Comprobado automáticamente** (`test/ui/modes_devices.py`) en iPhone y Android, en vertical y horizontal, y en ordenador, con los cuatro modos: ficha con datos, sin desplazamiento horizontal, ninguna llamada del navegador a proveedores y ningún error de JavaScript.
 
 **Carga rápida:** primera visita ≈ 48 KB comprimidos (gzip). Las tipografías se cargan sin bloquear. Medido (`test/ui/slow_test.py`): con 3G lenta (400 kbit/s, 400 ms) el buscador aparece en ≈ 0,5 s y los lugares destacados en ≈ 2,6 s.
 
@@ -121,7 +121,7 @@ docker run -d -p 8080:8080 -v marcheck-data:/app/data -e CONTACT_EMAIL=tu@correo
 
 1. Arranca con `npm start` y espera un minuto.
 2. Abre `https://tu-dominio/api/status`. En `marine`, `weather` y `warnings` debe aparecer `lastOk` con una fecha y `lastError: null`.
-3. En los registros del servidor debe aparecer, por ejemplo, `marine: 85/85 ubicaciones con datos`. Si alguna ubicación sale sin datos de mar, su coordenada está en tierra para el modelo: muévela un poco mar adentro en `data/catalog.json`.
+3. En `data.cache` deben ir subiendo `marine.withData` y `weather.withData` hasta unas 600 ubicaciones (la malla costera tiene 614). En `data.providers`, cada proveedor activo debe tener `breaker.state: "closed"` y `stats.ok` mayor que 0. En los registros debe aparecer la línea «Proveedores de tiempo: … Proveedores de mar: …» con los que hayas configurado y ningún «EN PAUSA».
 4. En `warnings`, el `count` debe coincidir más o menos con los avisos que publica aemet.es. Si no aparece ninguno cuando sí los hay, el formato del título ha cambiado: revisa `parseRss` en `server/sources/aemet.js`.
 
 ## Variables de entorno
@@ -130,28 +130,38 @@ docker run -d -p 8080:8080 -v marcheck-data:/app/data -e CONTACT_EMAIL=tu@correo
 |---|---|---|
 | `PORT` | 8080 | Puerto HTTP |
 | `DATA_DIR` | `./data` | Carpeta del catálogo y de la caché |
-| `OPEN_METEO_API_KEY` | — | Clave del plan comercial de Open-Meteo |
-| `CONTACT_EMAIL` | — | Correo de contacto en el User-Agent |
-| `MARINE_REFRESH_MIN` | 180 | Cada cuántos minutos se actualiza el mar (los modelos de oleaje cambian pocas veces al día) |
-| `WEATHER_REFRESH_MIN` | 60 | Cada cuántos minutos se actualiza el tiempo |
+| `COPERNICUS_USERNAME` / `COPERNICUS_PASSWORD` | — | Cuenta gratuita de Copernicus Marine (fuente marina principal) |
+| `AEMET_API_KEY` | — | Clave gratuita de AEMET OpenData (alternativa oficial para el tiempo) |
+| `STORMGLASS_API_KEY` / `STORMGLASS_DAILY_REQUESTS` | — / 500 | Opcional, de pago: otra alternativa para el oleaje |
+| `METNO` / `NOAA` | 1 / 1 | Activar (1) o desactivar (0) MET Norway y NOAA WaveWatch III |
+| `WEATHER_PROVIDERS` / `MARINE_PROVIDERS` | ver `.env.example` | Orden de los proveedores |
+| `PYTHON` | `python3` (`/opt/venv/bin/python` en Docker) | Python con Copernicus Marine Toolbox |
+| `CONTACT_EMAIL` | — | Correo de contacto en el User-Agent (MET Norway lo exige) |
+| `MARINE_REFRESH_MIN` | 180 | Cada cuántos minutos se renueva el mar de cada ubicación |
+| `WEATHER_REFRESH_MIN` | 60 | Cada cuántos minutos se renueva el tiempo |
 | `WARNINGS_REFRESH_MIN` | 15 | Cada cuántos minutos se revisan los avisos de AEMET |
-| `POINT_TTL_MIN` | 60 | Cuánto tiempo se guarda en caché la previsión de una zona (playas no destacadas, coordenadas, municipios) |
-| `POINT_DAILY_BUDGET` | 2500 | Zonas nuevas consultadas al día (playas no destacadas, coordenadas, municipios). Al agotarse, se usa el lugar del catálogo más cercano y se indica |
+| `MAX_MARINE_AGE_H` / `MAX_WEATHER_AGE_H` | 24 / 12 | A partir de esta antigüedad una previsión ya no se muestra (se informa de la fecha de la última disponible) |
+| `REQUESTS_PER_IP_PER_MIN` | 60 | Peticiones por minuto y usuario a las fichas |
+| `NEW_ZONES_PER_IP_PER_DAY` / `NEW_ZONES_PER_DAY` | 60 / 3000 | Zonas nuevas fuera del catálogo por usuario y día / en total por día |
+| `RESPONSE_CACHE_MB` | 32 | Memoria para respuestas ya preparadas |
 | `NODE_ENV` | — | `production` en la web pública |
 | `SITE_URL` | dominio de la visita | Dirección pública sin barra final (robots.txt, sitemap.xml, etiquetas para Google) |
 | `GOOGLE_SITE_VERIFICATION` | — | Código de verificación de Google Search Console (etiqueta HTML) |
 | `TRUST_PROXY_HOPS` | 1 en producción | Número de proxies delante del servidor, para conocer la IP real en el límite de consultas |
-| `OPEN_METEO_MARINE_URL` / `OPEN_METEO_FORECAST_URL` | API pública | Solo para una instancia propia de Open-Meteo o para las pruebas |
+| `METNO_URL`, `AEMET_URL`, `NOAA_URL`, `STORMGLASS_URL`, `COPERNICUS_FAKE*` | API real | Solo para las pruebas con el simulador (`COPERNICUS_FAKE` exige además `MARCHECK_TEST=1`) |
 | `MARCHECK_DEMO` | — | `1` = datos ficticios (solo pruebas locales). **Bloqueado con `NODE_ENV=production`** |
 
-## Cómo funciona la actualización automática
+## Cómo funciona el sistema de datos (v2)
 
-- **El visitante nunca provoca una petición a la fuente al abrir una playa.** El catálogo se descarga por lotes (50 ubicaciones por petición) según el calendario de arriba y se guarda en disco.
-- Las **playas no destacadas** y las consultas por coordenadas se agrupan en celdas de 0,1° (unos 11 km). Si dos personas consultan lugares cercanos, la segunda recibe la copia en caché. Además, hay un límite de 20 consultas por minuto y por IP, y un presupuesto diario.
-- **Si una fuente falla**, se reintenta cada 10 minutos. Mientras tanto, la ficha muestra el último dato con su antigüedad («obtenida hace 4 h») o, si no hay ninguno, «Datos temporalmente no disponibles».
-- Los datos se marcan como **desactualizados** a partir de 3 h (tiempo), 9 h (mar) o 2 h (avisos).
-- `GET /api/status` muestra el estado de cada fuente, el consumo del día y los errores. Sirve para un monitor externo (por ejemplo, UptimeRobot comprobando que `lastOk` sea reciente).
-- **Previsión y medición:** todos los datos son previsiones de modelo. Cada ficha lo dice («Previsión de modelo, no es una medición») y nunca se presentan como medidas.
+- **Todas las consultas a proveedores las hace el servidor.** El navegador solo habla con MARCHECK (lo impone la cabecera CSP) y las claves nunca salen del servidor.
+- **Malla costera precalculada:** los 5.025 lugares del catálogo caen en 614 ubicaciones (celdas de ~11 km + los 85 destacados). El servidor las mantiene al día por su cuenta, repartiendo las peticiones en el tiempo. **Abrir cualquier playa del catálogo, o cambiar de modo, no genera ninguna consulta a un proveedor.**
+- **Caché compartida:** cada ubicación se guarda una vez para todos los usuarios, con la hora real en que se obtuvo. Las respuestas ya preparadas se reutilizan 60 s.
+- **Sin duplicados:** si muchas personas piden a la vez una zona nueva, el proveedor recibe una sola consulta; las peticiones simultáneas se agrupan (Copernicus: hasta 200 ubicaciones por proceso).
+- **Proveedores alternativos automáticos** (mar: Copernicus IBI → Copernicus global → NOAA WaveWatch III; tiempo: MET Norway → AEMET). Cada uno tiene su circuit breaker, su cupo y su ritmo máximo. Lo que un proveedor no da sale «Sin datos».
+- **Antifallos:** 429 → pausa respetando Retry-After; 402 → pausa hasta el reinicio del cupo; 5xx y tiempos de espera → un reintento y, si se repite, pausa con espera creciente; después, una única petición de prueba.
+- **Si ningún proveedor responde:** se sigue mostrando la última previsión con su antigüedad («obtenida hace 3 h»); pasado `MAX_*_AGE_H`, la ficha dice «Sin datos» e indica la fecha de la última previsión. Nunca se inventa ni se rejuvenece un dato.
+- **Zonas fuera del catálogo** (coordenadas, búsqueda en vivo): se piden al momento, con un máximo por usuario y día y un máximo total diario.
+- `GET /api/status` muestra, por proveedor: estado del circuit breaker, último error, consumo de su cupo (minuto, hora, día, mes), peticiones, errores por tipo y latencia; y la caché (ubicaciones frescas y caducadas, aciertos, peticiones ahorradas).
 
 ## Estructura
 
@@ -160,17 +170,21 @@ server/index.js            Servidor HTTP y API (/api/places, /api/beach/:id, /ap
 scripts/build-catalog.mjs  Importador del catálogo de OpenStreetMap
 public/search.js           Motor de búsqueda (sugerencias, nombres alternativos, erratas, filtros, coordenadas)
 standalone/                Versión de un solo archivo (api-local.js y build.py)
-server/service.js          Caché, calendario de actualización, previsión por zonas, frescura de datos
-server/sources/openmeteo.js  Open-Meteo Marine + Forecast (por lotes, con reintentos)
+server/service.js          Vistas de la API, frescura de datos, límites por usuario
+server/data/gateway.js     Pasarela de datos: caché compartida, una petición por ubicación, lotes, proveedores alternativos
+server/data/grid.js        Malla costera precalculada y actualización programada repartida en el tiempo
+server/data/resilience.js  Antifallos: clasificación de errores, Retry-After, reintentos, circuit breaker, cupos, ritmo
+server/data/providers/     Copernicus Marine, NOAA WaveWatch III, MET Norway, AEMET OpenData, Stormglass (opcional), demostración
+server/copernicus/         Lector de Copernicus Marine (Python + Copernicus Marine Toolbox) y sus dependencias fijadas
 server/sources/aemet.js    Avisos AEMET (RSS Meteoalerta)
 server/demo.js             Datos ficticios para el modo demostración
 public/                    Aplicación web (HTML, CSS y JS sin compilación, sin librerías externas)
 public/assess.js           Etiquetas («FUERTE VIENTO», «MAR TRANQUILO»…) y valoraciones por modalidad
 data/catalog.json          Catálogo editable de lugares
-test/                      Pruebas
+test/                      Pruebas (test/mock/upstream.mjs simula todos los proveedores; test/load/ prueba de carga)
 ```
 
-`data/catalog.json` contiene los **lugares destacados**: se actualizan de forma programada y aparecen como tarjetas de color en la pantalla principal. Las demás playas del catálogo se encuentran con el buscador, y sus datos se piden al abrirlas y se guardan en caché por zonas de unos 11 km. Para **añadir un lugar destacado**, añade una entrada a `data/catalog.json` y reinicia el servidor. Campos: `id`, `name`, `place`, `region`, `zone`, `type` (playa, cala, puerto o buceo), `lat` y `lon` (en el agua), `facing` (grados hacia los que mira la playa, opcional: sirve para saber si el viento es terral en surf), `tz` y `warnKeys` (palabras de la provincia o del litoral para asociar avisos).
+`data/catalog.json` contiene los **lugares destacados**: se actualizan de forma programada y aparecen como tarjetas de color en la pantalla principal. Las demás playas del catálogo se encuentran con el buscador, y sus datos salen de la malla costera precalculada (zonas de unos 11 km). Para **añadir un lugar destacado**, añade una entrada a `data/catalog.json` y reinicia el servidor. Campos: `id`, `name`, `place`, `region`, `zone`, `type` (playa, cala, puerto o buceo), `lat` y `lon` (en el agua), `facing` (grados hacia los que mira la playa, opcional: sirve para saber si el viento es terral en surf), `tz` y `warnKeys` (palabras de la provincia o del litoral para asociar avisos).
 
 ## Hoja de ruta (aún no está hecho)
 
@@ -182,5 +196,5 @@ test/                      Pruebas
 6. Instalación como app (PWA) e idiomas inglés, catalán, gallego y euskera.
 
 ---
-Datos meteorológicos: Open-Meteo.com (CC BY 4.0). Avisos: AEMET. Playas: © colaboradores de OpenStreetMap (ODbL). Municipios: IGN (CC BY 4.0) e INE.
+Datos marinos: Servicio Marino Copernicus de la UE y NOAA WaveWatch III (PacIOOS). Tiempo: MET Norway (CC BY 4.0) y AEMET. Avisos: AEMET. Playas: © colaboradores de OpenStreetMap (ODbL). Municipios: IGN (CC BY 4.0) e INE.
 MARCHECK es una herramienta orientativa: no garantiza la seguridad de ninguna actividad en el mar.

@@ -1,0 +1,34 @@
+// Crea los proveedores activos según la configuración y explica en el registro qué falta.
+// Ninguno es de pago salvo Stormglass (opcional). No se usa Open-Meteo.
+import { metnoProvider } from './providers/metno.js';
+import { aemetProvider } from './providers/aemet.js';
+import { copernicusProvider } from './providers/copernicus.js';
+import { noaaProvider } from './providers/noaa.js';
+import { stormglassProvider } from './providers/stormglass.js';
+import { demoProvider } from './providers/demo.js';
+
+export function buildProviders(config, log = console.log) {
+  if (config.demo) return { providers: [demoProvider()], chains: { marine: ['demo'], weather: ['demo'] } };
+  const ua = config.userAgent, u = config.urls, list = [];
+  // Tiempo
+  if (config.metno) {
+    if (!config.contactEmail) log('AVISO: falta CONTACT_EMAIL. MET Norway exige identificar la aplicación con un contacto; configúralo para no ser bloqueado.');
+    list.push(metnoProvider({ userAgent: ua, url: u.metno || undefined, perSecond: Math.min(15, config.metnoPerSecond) })); // MET Norway: < 20/s
+  }
+  if (config.aemetKey) list.push(aemetProvider({ apiKey: config.aemetKey, userAgent: ua, base: u.aemet || undefined }));
+  else log('AVISO: falta AEMET_API_KEY. Sin ella no hay alternativa a MET Norway para el tiempo (clave gratuita en opendata.aemet.es).');
+  // Mar
+  const cm = { username: config.copernicusUser, password: config.copernicusPassword, python: config.python, fake: config.copernicusFake, fakeUrl: u.copernicusFake, timeoutMs: config.copernicusTimeoutMs };
+  if (config.copernicusUser || config.copernicusFake) {
+    list.push(copernicusProvider({ ...cm, region: 'ibi' }));
+    list.push(copernicusProvider({ ...cm, region: 'global' }));
+  } else log('AVISO: faltan COPERNICUS_USERNAME y COPERNICUS_PASSWORD (registro gratuito en marine.copernicus.eu). Sin ellas, el oleaje solo llega de NOAA (modelo grueso) y no hay temperatura del agua, corrientes ni mareas.');
+  if (config.stormglassKey) list.push(stormglassProvider({ apiKey: config.stormglassKey, dailyRequests: config.stormglassDaily, url: u.stormglass || undefined }));
+  if (config.noaa) list.push(noaaProvider({ userAgent: ua, mirrors: u.noaa ? [{ base: u.noaa, id: 'ww3_global' }] : undefined }));
+  const ids = new Set(list.map((p) => p.id));
+  const chains = { weather: config.weatherOrder.filter((id) => ids.has(id)), marine: config.marineOrder.filter((id) => ids.has(id)) };
+  log(`Proveedores de tiempo: ${chains.weather.join(' → ') || 'NINGUNO'}. Proveedores de mar: ${chains.marine.join(' → ') || 'NINGUNO'}.`);
+  if (!chains.marine.length) log('ERROR: no hay ningún proveedor de datos marinos activo.');
+  if (!chains.weather.length) log('ERROR: no hay ningún proveedor de tiempo activo.');
+  return { providers: list, chains };
+}

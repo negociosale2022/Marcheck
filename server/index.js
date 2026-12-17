@@ -35,7 +35,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const gzipOk = (res) => /\bgzip\b/.test(res.req?.headers['accept-encoding'] || '');
 function send(res, code, body, headers = {}) {
   let buf = Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
-  const h = { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding', ...headers };
+  const h = { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding', ...CORS, ...headers };
   if (buf.length > 1024 && gzipOk(res)) { buf = zlib.gzipSync(buf, { level: 6 }); h['Content-Encoding'] = 'gzip'; }
   h['Content-Length'] = buf.length;
   res.writeHead(code, h); res.end(buf);
@@ -51,13 +51,44 @@ function loadStatic(file) {
   fileCache.set(file, entry); return entry;
 }
 
+// Respuestas ya preparadas (JSON + gzip) que se reutilizan unos segundos: con miles de visitas, el servidor no repite
+// el mismo trabajo para cada usuario. Los datos se renuevan como mucho cada hora, así que 60 s no retrasan nada.
+// Se guarda solo comprimido y con un tope de memoria (RESPONSE_CACHE_MB), para caber en servidores de 512 MB.
+const respCache = new Map(); let respBytes = 0;
+const RESP_MAX = Number(process.env.RESPONSE_CACHE_MB || 32) * 1048576;
+const pending = new Map();
+async function sendCached(res, key, ttlMs, produce, headers = {}) {
+  let e = respCache.get(key);
+  if (!e || Date.now() > e.exp) {
+    // una sola preparación aunque lleguen muchas peticiones iguales a la vez
+    if (!pending.has(key)) pending.set(key, (async () => {
+      const { code, body } = await produce();
+      const raw = Buffer.from(JSON.stringify(body));
+      const n = { code, gz: zlib.gzipSync(raw, { level: 6 }), exp: Date.now() + (code === 200 ? ttlMs : Math.min(ttlMs, 15000)) };
+      const old = respCache.get(key); if (old) respBytes -= old.gz.length;
+      respCache.delete(key); respCache.set(key, n); respBytes += n.gz.length;
+      for (const [k, v] of respCache) { if (respBytes <= RESP_MAX) break; respCache.delete(k); respBytes -= v.gz.length; }
+      return n;
+    })().finally(() => pending.delete(key)));
+    e = await pending.get(key);
+  }
+  const h = { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding', ...CORS, ...headers };
+  const gz = gzipOk(res);
+  if (gz) h['Content-Encoding'] = 'gzip';
+  const buf = gz ? e.gz : zlib.gunzipSync(e.gz);
+  h['Content-Length'] = buf.length; res.writeHead(e.code, h); res.end(buf);
+}
+const htmlCache = new Map();
+
+// La API es pública y de solo lectura: se permite leerla desde la versión de un solo archivo (CORS, solo GET)
+const CORS = { 'Access-Control-Allow-Origin': '*' };
 const STARTED = Date.now();
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Método no permitido' }, { Allow: 'GET, HEAD' });
-    if (p === '/api/places') return send(res, 200, { places: svc.summaries(), status: svc.status() }, { 'Cache-Control': 'public, max-age=120' });
+    if (p === '/api/places') return sendCached(res, 'places', 30000, () => ({ code: 200, body: { places: svc.summaries(), status: svc.publicStatus() } }), { 'Cache-Control': 'public, max-age=120' });
     if (p.startsWith('/api/place/')) {
       const v = svc.placeView(decodeURIComponent(p.slice(11)));
       return v ? send(res, 200, v, { 'Cache-Control': 'public, max-age=120' }) : send(res, 404, { error: 'Lugar no encontrado' });
@@ -66,18 +97,20 @@ const server = http.createServer(async (req, res) => {
       const lat = Number(url.searchParams.get('lat')), lon = Number(url.searchParams.get('lon'));
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return send(res, 400, { error: 'Coordenadas no válidas' });
       if (!svc.inSpain(lat, lon)) return send(res, 400, { error: 'MARCHECK cubre la costa de España. Toca un punto del mar cerca de la costa española.' });
-      if (svc.rateLimited(clientIp(req))) return send(res, 429, { error: 'Demasiadas consultas seguidas. Espera un minuto.' });
+      const ip = clientIp(req);
+      if (svc.rateLimited(ip)) return send(res, 429, { error: 'Demasiadas consultas seguidas. Espera un minuto.' }, { 'Retry-After': '60' });
       const nm = url.searchParams.get('name');
       const cut = (k) => (url.searchParams.get(k) || '').slice(0, 120);
       // Nombre y municipio de un resultado de OpenStreetMap elegido por el usuario (se muestran como texto, nunca como HTML)
       const meta = nm ? { id: 'osm-live', name: cut('name'), muni: cut('muni'), prov: cut('prov'), ccaa: cut('ccaa'), type: ['playa', 'cala', 'puerto', 'zona-bano', 'punto', 'lugar'].includes(cut('type')) ? cut('type') : 'playa', src: ['osm-live', 'coords', 'town'].includes(cut('src')) ? cut('src') : 'osm-live', alt: [] } : null;
-      const v = await svc.pointView(lat, lon, meta);
-      return send(res, v.unavailable ? 503 : 200, v, { 'Cache-Control': 'public, max-age=300' });
+      // Zona nueva: cuenta para el cupo diario del usuario solo la primera vez (dentro de pointView)
+      return sendCached(res, 'point|' + url.search, 60000, async () => { const v = await svc.pointView(lat, lon, meta, ip); return { code: v.unavailable ? 503 : 200, body: v }; }, { 'Cache-Control': 'public, max-age=300' });
     }
     if (p === '/api/search') {
       const q = url.searchParams.get('q') || '';
       const f = { ccaa: url.searchParams.get('ccaa') || '', prov: url.searchParams.get('prov') || '', island: url.searchParams.get('island') || '' };
-      return send(res, 200, { results: svc.searchPlaces(q.slice(0, 80), f, 20), localities: svc.searchLocalities(q.slice(0, 80), f, 6) }, { 'Cache-Control': 'public, max-age=600' });
+      const qq = q.slice(0, 80);
+      return sendCached(res, `search|${qq.toLowerCase().trim()}|${f.ccaa}|${f.prov}|${f.island}`, 600000, () => ({ code: 200, body: { results: svc.searchPlaces(qq, f, 20), localities: svc.searchLocalities(qq, f, 6) } }), { 'Cache-Control': 'public, max-age=600' });
     }
     if (p === '/api/filters') return send(res, 200, svc.filterLists(), { 'Cache-Control': 'public, max-age=3600' });
     if (p === '/api/nearby') {
@@ -86,10 +119,10 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { results: svc.nearbyPlaces(lat, lon, 12, 15) });
     }
     if (p.startsWith('/api/beach/')) {
-      if (svc.rateLimited(clientIp(req))) return send(res, 429, { error: 'Demasiadas consultas seguidas. Espera un minuto.' });
-      const v = await svc.beachView(decodeURIComponent(p.slice(11)));
-      if (!v) return send(res, 404, { error: 'Playa no encontrada en el catálogo' });
-      return send(res, v.unavailable ? 503 : 200, v, { 'Cache-Control': 'public, max-age=300' });
+      const ip = clientIp(req);
+      if (svc.rateLimited(ip)) return send(res, 429, { error: 'Demasiadas consultas seguidas. Espera un minuto.' }, { 'Retry-After': '60' });
+      const id = decodeURIComponent(p.slice(11)).slice(0, 200);
+      return sendCached(res, 'beach|' + id, 60000, async () => { const v = await svc.beachView(id, ip); return v ? { code: v.unavailable ? 503 : 200, body: v } : { code: 404, body: { error: 'Playa no encontrada en el catálogo' } }; }, { 'Cache-Control': 'public, max-age=300' });
     }
     if (p === '/api/status') return send(res, 200, svc.status(), { 'Cache-Control': 'no-store' });
     if (p === '/healthz') return send(res, 200, { ok: true });
@@ -118,9 +151,15 @@ const server = http.createServer(async (req, res) => {
     if (isHtml && status === 200) {
       // La portada lleva la dirección pública en las etiquetas canónica y Open Graph
       const gsv = (process.env.GOOGLE_SITE_VERIFICATION || '').replace(/[^\w-]/g, '');
-      const html = Buffer.from(f.raw.toString('utf8').replaceAll('__SITE_URL__', base)
-        .replace('<!--google-site-verification-->', gsv ? `<meta name="google-site-verification" content="${gsv}">` : ''));
-      const body = gzipOk(res) ? (h['Content-Encoding'] = 'gzip', zlib.gzipSync(html)) : html;
+      const ck = `${file}|${f.mtime}|${base}`;
+      let hc = htmlCache.get(ck);
+      if (!hc) {
+        const html = Buffer.from(f.raw.toString('utf8').replaceAll('__SITE_URL__', base)
+          .replace('<!--google-site-verification-->', gsv ? `<meta name="google-site-verification" content="${gsv}">` : ''));
+        hc = { html, gz: zlib.gzipSync(html, { level: 9 }) }; htmlCache.set(ck, hc);
+        if (htmlCache.size > 50) htmlCache.delete(htmlCache.keys().next().value);
+      }
+      const body = gzipOk(res) ? (h['Content-Encoding'] = 'gzip', hc.gz) : hc.html;
       h['Content-Length'] = body.length; res.writeHead(200, h); return res.end(req.method === 'HEAD' ? undefined : body);
     }
     if (status === 200) { h.ETag = f.etag; if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, h); return res.end(); } }

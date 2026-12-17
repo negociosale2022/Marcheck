@@ -1,6 +1,6 @@
 {
   "name": "marcheck",
-  "version": "1.9.0",
+  "version": "2.1.0",
   "description": "MARCHECK: estado del mar en toda la costa española (playa, surf, pesca y buceo).",
   "type": "module",
   "private": true,
@@ -11,7 +11,7 @@
     "start": "node server/index.js",
     "demo": "MARCHECK_DEMO=1 DATA_DIR=./data-demo node server/index.js",
     "catalog": "node scripts/build-catalog.mjs",
-    "test": "node --test test/logic.test.js test/search.test.js test/catalog.test.js test/fishing.test.js test/warnings.test.js test/server.test.js",
+    "test": "node --test test/logic.test.js test/search.test.js test/catalog.test.js test/fishing.test.js test/warnings.test.js test/server.test.js test/upstream.test.js test/providers.test.js",
     "build:html": "python3 standalone/build.py"
   }
 }
