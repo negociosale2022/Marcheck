@@ -1,6 +1,10 @@
 # Cómo actualizar MARCHECK sin perder funcionalidades
 
-## 1. Pasar a la versión 2.1 (sin Open-Meteo)
+## 1. Pasar a la versión 2.2 (corrección de los reinicios)
+
+Si vienes de la 2.1, basta con sustituir los archivos (paso 3): las variables de Render no cambian. Ver `DIAGNOSTICO.md`.
+
+### Desde una versión anterior
 
 1. **Consigue las claves gratuitas** (ver `PROVEEDORES.md`, apartado 6):
    - **Copernicus Marine:** regístrate en https://marine.copernicus.eu (*Register*) y confirma el correo. Tu usuario y contraseña son `COPERNICUS_USERNAME` y `COPERNICUS_PASSWORD`.
@@ -25,25 +29,23 @@
 
 ## 2. Primera comprobación (10 minutos)
 
-1. **En Render → Logs**, al arrancar, debe aparecer:
+1. **Render → Logs.** Al arrancar debe aparecer, en 1–5 minutos, una línea como esta:
    ```
-   Proveedores de tiempo: metno → aemet. Proveedores de mar: copernicus → copernicus-global → noaa.
+   Copernicus ibi: 614 puntos en 95 s (maps, 618 lecturas, pico 210 MB)
    ```
-   No debe aparecer ningún `AVISO: falta …`.
-2. **Espera unos 5 minutos y abre `https://TU-WEB/api/status`:**
-   - `data.providers.copernicus.stats.ok` debe ser mayor que 0, y `breaker.state` debe ser `"closed"`.
-   - `data.cache.marine.withData` y `data.cache.weather.withData` deben acercarse a **614**.
-3. **Abre la web**, busca «Cofete» y despliega «Fuentes y precisión de los datos». Debe decir:
-   - «Mar: Copernicus Marine (modelo IBI)»
-   - «Tiempo: MET Norway»
-4. **Prueba los cuatro modos.** Comprueba que aparecen la temperatura del agua, las corrientes (buceo) y las mareas (pesca).
+   Si el pico se acerca a 330 MB, el vigilante cortará la lectura y lo dirá. **Ya no debe haber reinicios.** En **Events** no debe aparecer «Out of memory».
+2. **Abre `https://TU-WEB/api/diagnostico`.** Tarda hasta un minuto la primera vez. Cada proveedor debe salir con `"ok": true` y valores en `now`:
+   - `copernicus`: `waveHeight`, `sst`, `seaLevel` y `curVel`.
+   - `aemet`: `wind`, `airTemp` y `precipProb`.
+   - `metno`: `wind` y `airTemp`.
+   - `noaa`: `waveHeight`.
 
-**Si `copernicus` sale `"open"`**, mira `breaker.lastError`:
-- `usuario o contraseña … no válidos`: revisa `COPERNICUS_USERNAME` y `COPERNICUS_PASSWORD`. Usa el **usuario**, no el correo, y confirma antes el registro por correo.
-- Contiene `cmems_mod_ibi_…` y `not found`: Copernicus ha renombrado el conjunto de datos. Busca el nombre nuevo en la página del producto `IBI_ANALYSISFORECAST_WAV_005_005` (o `…_PHY_005_001`) y ponlo en `CMEMS_IBI_WAV` (o `CMEMS_IBI_PHY`), sin tocar el código.
-- `no se puede ejecutar Python`: la imagen no se ha construido con el `Dockerfile`. Comprueba que `render.yaml` dice `runtime: docker`.
-
-Mientras Copernicus no responda, el oleaje llega de NOAA. La ficha lo indica, y la temperatura del agua, las corrientes y las mareas salen «Sin datos».
+   Si alguno da `"ok": false`, el campo `error` dice por qué. Por ejemplo, «usuario o contraseña de Copernicus Marine no válidos»: usa el **usuario**, no el correo.
+3. **Abre `https://TU-WEB/api/status`:**
+   - `data.cache.marine.withData` y `data.cache.weather.withData` deben acercarse a 614.
+   - `copernicusRuns` muestra las últimas lecturas.
+   - `memoryMB` indica la memoria de Node.js, y `uptimeS`, los segundos que lleva en marcha: si sube sin volver a cero, no hay reinicios.
+4. **Abre la web, busca «Cofete» y despliega «Fuentes».** Debe decir «Mar: Copernicus Marine (modelo IBI) · Tiempo: MET Norway».
 
 ## 3. Revisar los registros de Render
 

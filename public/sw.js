@@ -2,7 +2,7 @@
 // · La aplicación (HTML, CSS, JS, iconos) se guarda para abrir al instante y funcionar sin conexión.
 // · Los datos (/api/...) siempre se piden primero a la red. Solo si no hay conexión se usa la última copia guardada;
 //   cada respuesta lleva su hora de obtención, y la ficha muestra su antigüedad. Nunca se presentan datos viejos como nuevos.
-const VERSION = 'marcheck-v2.1.0';
+const VERSION = 'marcheck-v2.2.0';
 const SHELL = `${VERSION}-app`;
 const DATA = 'marcheck-datos';
 const FONTS = 'marcheck-fuentes';
@@ -33,7 +33,13 @@ async function trim(cacheName, max) {
 const marked = async (hit, why = '1') => { const h = new Headers(hit.headers); h.set('X-Marcheck-Offline', why); return new Response(await hit.blob(), { status: hit.status, headers: h }); };
 async function networkFirst(req) {
   const cache = await caches.open(DATA);
-  const net = fetch(req).then((res) => { if (res.ok) { cache.put(req, res.clone()); trim(DATA, MAX_DATA_ENTRIES); } return res; });
+  const net = fetch(req).then((res) => {
+    if (res.ok) { cache.put(req, res.clone()); trim(DATA, MAX_DATA_ENTRIES); return res; }
+    // 5xx que no es nuestro (p. ej. la página «502 Bad Gateway» de Render mientras se reinicia): se trata como fallo
+    // de red para servir la copia guardada o un aviso en JSON que la aplicación entiende y reintenta.
+    if (res.status >= 500 && !/json/i.test(res.headers.get('content-type') || '')) throw new Error('servidor ' + res.status);
+    return res;
+  });
   const hit = await cache.match(req);
   try {
     if (!hit) return await net;
@@ -43,7 +49,7 @@ async function networkFirst(req) {
   } catch {
     if (hit) return marked(hit);
     if (self.navigator && self.navigator.onLine === false) return new Response(JSON.stringify({ unavailable: true, offline: true, error: 'Sin conexión y sin datos guardados para esta consulta.' }), { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
-    return new Response(JSON.stringify({ unavailable: true, error: 'No se pudo conectar con el servidor de MARCHECK. Comprueba tu conexión e inténtalo de nuevo.' }), { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+    return new Response(JSON.stringify({ unavailable: true, retry: true, error: 'El servidor de MARCHECK no responde en este momento (se está iniciando o reiniciando).' }), { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
   }
 }
 

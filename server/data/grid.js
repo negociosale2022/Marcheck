@@ -50,7 +50,8 @@ export class CoastGrid {
     const sea = this.gw.meta.seaPoint[k];
     const target = sea ? { ...p, lat: sea.lat, lon: sea.lon } : p;
     const e = await this.gw.get('marine', target, opts);
-    if (sea || !e || e.missing || e.hasData || opts?.fetch === false) return e;
+    // Copernicus y NOAA ya buscan la celda de mar más cercana: no hace falta buscar en anillos (más lecturas)
+    if (sea || !e || e.missing || e.hasData || e.searchedSea || opts?.fetch === false) return e;
     for (const ring of RINGS.slice(1, 2)) { // solo el primer anillo (~10 km): más lejos el dato ya no representa la playa
       const cands = ringPoints(ring, p);
       const res = await Promise.all(cands.map((c) => this.gw.get('marine', { ...c }, opts)));
@@ -102,7 +103,9 @@ export class CoastGrid {
       const e = this.gw.store.get(keyOf(p));
       return { p, e, prio: !e ? 0 : p.featured ? 1 : 2, at: e ? e.softExpiry : 0 };
     }).filter((x) => !x.e || x.e.softExpiry - now < ttl * 0.1).sort((a, b) => a.prio - b.prio || a.at - b.at);
-    const batch = due.slice(0, due.some((x) => !x.e) ? Math.max(perTick, 150) : perTick).map((x) => x.p);
+    // Mar: todo lo pendiente en una sola lectura (Copernicus lee mapas enteros: el coste no depende de los puntos).
+    // Tiempo: repartido en el tiempo (MET Norway se consulta punto a punto).
+    const batch = (kind === 'marine' ? due : due.slice(0, due.some((x) => !x.e) ? Math.max(perTick, 150) : perTick)).map((x) => x.p);
     if (!batch.length) return;
     if (kind === 'marine') await Promise.allSettled(batch.map((p) => this.marine(p, { waitMs: 120000, internal: true })));
     else await this.gw.refreshMany(kind, batch);

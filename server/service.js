@@ -8,7 +8,7 @@ import { fetchWarnings as aemetFetch, warningsFor } from './sources/aemet.js';
 import { DEMO_WARNINGS } from './demo.js';
 import { Gateway } from './data/gateway.js';
 import { CoastGrid, cellOf } from './data/grid.js';
-import { buildProviders } from './data/setup.js';
+import { buildProviders, lastCopernicus } from './data/setup.js';
 
 const fetchWarnings = config.demo ? async () => DEMO_WARNINGS : aemetFetch;
 
@@ -218,6 +218,7 @@ function noDataReply(base, m, w) {
       : 'Ningún proveedor de datos ha podido dar la previsión de esta zona todavía. El servidor lo reintentará automáticamente.',
     lastAvailableAt: last || null,
     serverError: errs.join(' · ') || null,
+    retryInS: last ? 60 : 20, // el navegador reintenta solo (p. ej. mientras llega la primera lectura de Copernicus)
     name: base.name,
   };
 }
@@ -287,8 +288,48 @@ export function status() {
     },
     data: d,
     grid: { fixedLocations: grid.fixed.length, dynamicLocations: grid.dyn.size, newZonesToday: grid.dynDay.n },
+    copernicusRuns: lastCopernicus,
+    memoryMB: Math.round(process.memoryUsage().rss / 1048576),
+    uptimeS: Math.round(process.uptime()),
     catalogSize: catalog.length,
     searchCatalogSize: allPlaces.length,
     serverTime: Date.now(),
   };
+}
+
+// ---------- diagnóstico en vivo de cada proveedor ----------
+// Pide a cada proveedor activo UN punto real (Cofete y su municipio, Pájara) directamente, sin caché, y devuelve si
+// respondió, cuánto tardó, el error si lo hubo y una muestra de los valores de la hora actual. No expone claves.
+// Se ejecuta como mucho una vez cada 10 minutos (el resultado se reutiliza) para no gastar cupos.
+let diag = { at: 0, running: null, result: null };
+export async function diagnose() {
+  if (diag.result && Date.now() - diag.at < 10 * 60000) return { ...diag.result, cachedSecondsAgo: Math.round((Date.now() - diag.at) / 1000) };
+  if (diag.running) return diag.running;
+  diag.running = (async () => {
+    const pt = { lat: 28.1053, lon: -14.4848, muniCode: '35017', tz: 'Atlantic/Canary' }; // costa de Cofete (Pájara)
+    const nowS = Date.now() / 1000;
+    // valores de la hora actual (como la ficha: si una variable va cada 3 h, su último paso de las 3 h anteriores)
+    const pick = (r) => {
+      const past = (r?.series || []).filter((x) => x.t <= nowS && nowS - x.t < 3 * 3600);
+      if (!past.length) return null;
+      const now = { ...past[past.length - 1] };
+      for (let k = past.length - 2; k >= 0; k--) for (const [key, v] of Object.entries(past[k])) if (now[key] == null && v != null) now[key] = v;
+      return now;
+    };
+    const out = {};
+    for (const p of gateway.providers.values()) {
+      const t0 = Date.now();
+      try {
+        // por la misma cola que el resto: nunca dos lecturas de Copernicus a la vez (memoria)
+        const res = await p.gate.run(() => p.fetch(p.kinds[0], [pt]), true);
+        const r = res[0];
+        out[p.id] = { ok: !!r?.hasData, kind: p.kinds[0], ms: Date.now() - t0, gridLat: r?.gridLat ?? null, gridLon: r?.gridLon ?? null, hours: r?.series?.length || 0, now: pick(r) };
+      } catch (e) {
+        out[p.id] = { ok: false, kind: p.kinds[0], ms: Date.now() - t0, error: e.message, errorKind: e.kind || null };
+      }
+    }
+    diag = { at: Date.now(), running: null, result: { checkedAt: new Date().toISOString(), point: 'Cofete (Pájara, Fuerteventura)', providers: out } };
+    return diag.result;
+  })().catch((e) => { diag.running = null; throw e; });
+  return diag.running;
 }

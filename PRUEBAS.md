@@ -1,3 +1,5 @@
+> **v2.2 (18-12-2026):** las pruebas de la corrección de los reinicios en Render están en `DIAGNOSTICO.md`. `npm test`: **65 de 65**.
+
 # MARCHECK v2.1 (sin Open-Meteo): pruebas realizadas y resultados
 
 **Cuándo y dónde:** 17 de diciembre de 2026, en el entorno de desarrollo (2 núcleos de CPU).

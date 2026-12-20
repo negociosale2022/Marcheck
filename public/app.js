@@ -42,14 +42,34 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 // La versión HTML de un solo archivo define window.MARCHECK_SERVER con la dirección de la web publicada.
 const BASE = String(window.MARCHECK_SERVER || '').replace(/\/+$/, '');
 const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString();
+// Todas las respuestas pasan por aquí: si el servidor no responde, o responde con algo que no es JSON (p. ej. la
+// página «502 Bad Gateway» de Render mientras se reinicia), se convierte en un aviso claro que se reintenta solo,
+// en lugar de un error de JavaScript.
+async function getApi(path) {
+  let r;
+  try { r = await fetch(BASE + path); } catch {
+    return { ok: false, status: 0, body: { unavailable: true, retry: true, reason: navigator.onLine === false ? 'Sin conexión a internet.' : 'No se ha podido contactar con el servidor de MARCHECK.' } };
+  }
+  const off = r.headers.get('X-Marcheck-Offline');
+  if (!/json/i.test(r.headers.get('content-type') || '')) {
+    return { ok: false, status: r.status, body: { unavailable: true, retry: r.status >= 500 || r.status === 0, reason: r.status >= 500
+      ? `El servidor de MARCHECK no está disponible en este momento (HTTP ${r.status}: se está iniciando o reiniciando).`
+      : `Respuesta inesperada del servidor de MARCHECK (HTTP ${r.status}).` } };
+  }
+  let body;
+  try { body = await r.json(); } catch { return { ok: false, status: r.status, body: { unavailable: true, retry: true, reason: 'La respuesta del servidor de MARCHECK llegó incompleta.' } }; }
+  if (!r.ok && body && !body.reason && body.error) body.reason = body.error;
+  return { ok: r.ok, status: r.status, body: { ...body, offline: off === '1', slowCopy: off === 'slow', retry: !!(body.retry || body.retryInS || (r.status >= 500 && r.status !== 503 && !body.unavailable)) } };
+}
 const api = {
-  places: () => fetch(BASE + '/api/places').then((r) => r.json()),
-  beach: (id) => fetch(BASE + '/api/beach/' + encodeURIComponent(id)).then(async (r) => ({ ok: r.ok, body: { ...(await r.json()), offline: r.headers.get('X-Marcheck-Offline') === '1', slowCopy: r.headers.get('X-Marcheck-Offline') === 'slow' } })),
-  point: (lat, lon, meta) => fetch(BASE + '/api/point?' + qs({ lat: lat.toFixed(5), lon: lon.toFixed(5), ...(meta ? { name: meta.name, muni: meta.muni, prov: meta.prov, ccaa: meta.ccaa, type: meta.type, src: meta.src } : {}) })).then(async (r) => ({ ok: r.ok, body: { ...(await r.json()), offline: r.headers.get('X-Marcheck-Offline') === '1', slowCopy: r.headers.get('X-Marcheck-Offline') === 'slow' } })),
-  search: (q, f) => fetch(BASE + '/api/search?' + qs({ q, ...f })).then((r) => r.json()),
-  filters: () => fetch(BASE + '/api/filters').then((r) => r.json()),
-  nearby: (lat, lon) => fetch(BASE + '/api/nearby?' + qs({ lat, lon })).then((r) => r.json()).then((j) => j.results),
+  places: async () => { const r = await getApi('/api/places'); if (!r.ok || !Array.isArray(r.body.places)) throw Object.assign(new Error(r.body.reason || 'sin datos'), { reason: r.body.reason }); return r.body; },
+  beach: (id) => getApi('/api/beach/' + encodeURIComponent(id)),
+  point: (lat, lon, meta) => getApi('/api/point?' + qs({ lat: lat.toFixed(5), lon: lon.toFixed(5), ...(meta ? { name: meta.name, muni: meta.muni, prov: meta.prov, ccaa: meta.ccaa, type: meta.type, src: meta.src } : {}) })),
+  search: async (q, f) => { const r = await getApi('/api/search?' + qs({ q, ...f })); if (!r.ok) throw new Error(r.body.reason); return r.body; },
+  filters: async () => { const r = await getApi('/api/filters'); if (!r.ok) throw new Error(r.body.reason); return r.body; },
+  nearby: async (lat, lon) => { const r = await getApi('/api/nearby?' + qs({ lat, lon })); if (!r.ok) throw new Error(r.body.reason); return r.body.results; },
 };
+let placesState = 'loading', placesError = '', placesRetry = null;
 
 let mode = MODES[location.hash.slice(1)] ? location.hash.slice(1) : store('mc-mode') || 'playa';
 let places = [];
@@ -113,13 +133,15 @@ function renderFeatured() {
       <span class="ftitle">${esc(a.title)}</span>
       <span class="ffig">${keyFigure(p).map(([k, v]) => `<span><small>${k}</small>${esc(v)}</span>`).join('')}</span></button>`;
   }).join('') + (all.length > list.length ? `<button id="show-all" class="show-all">Ver los ${all.length} lugares destacados</button>` : '')
-    || '<p class="muted">No hay lugares destacados en esta zona. Usa el buscador para encontrar cualquier playa.</p>';
+    || (placesState === 'loading' ? '<p class="muted">Cargando los lugares destacados…</p>'
+      : placesState === 'error' ? `<p class="muted">No se han podido cargar los lugares destacados: ${esc(placesError)} Se reintentará automáticamente. El buscador sigue funcionando.</p>`
+      : '<p class="muted">No hay lugares destacados en esta zona. Usa el buscador para encontrar cualquier playa.</p>');
 }
 
 async function loadPlaces() {
   try {
     const j = await api.places();
-    places = j.places;
+    places = j.places; placesState = 'ok'; clearTimeout(placesRetry);
     document.body.classList.toggle('demo', !!j.status.demo);
     $('#demo-banner').hidden = !j.status.demo;
     // la ficha a pantalla completa empieza debajo del aviso de demostración
@@ -128,10 +150,12 @@ async function loadPlaces() {
     const err = j.status.sources?.weather?.lastError || j.status.sources?.marine?.lastError;
     $('#home-status').textContent = w ? `Datos actualizados automáticamente. Última actualización: ${timeAgo(w)}${err ? ' (los proveedores no responden ahora mismo; se reintenta automáticamente)' : ''}. Previsiones de modelo, no mediciones.` : err ? 'Datos temporalmente no disponibles: ningún proveedor de datos responde ahora mismo. El servidor lo reintenta automáticamente.' : 'Obteniendo los primeros datos…';
     renderFeatured();
-  } catch {
-    $('#home-status').textContent = BASE
-      ? `No se pudo conectar con el servidor de MARCHECK (${BASE}). Comprueba tu conexión; si la web acaba de despertar, espera un minuto y recarga.`
-      : 'No se pudo conectar con el servidor de MARCHECK.';
+  } catch (e) {
+    // Sin datos del servidor (reiniciándose, despertando o sin conexión): se explica y se reintenta solo
+    placesState = places.length ? 'ok' : 'error'; placesError = e.reason || 'el servidor no responde.';
+    $('#home-status').textContent = `${e.reason || 'No se pudo conectar con el servidor de MARCHECK.'} Reintentando automáticamente…`;
+    renderFeatured();
+    clearTimeout(placesRetry); placesRetry = setTimeout(loadPlaces, 20000);
   }
 }
 
@@ -331,7 +355,7 @@ window.addEventListener('popstate', () => closePanel(true));
 
 function resetSections() { openSecs.clear(); }
 async function openPlace(id, quiet) {
-  if (!quiet) resetSections();
+  if (!quiet) { resetSections(); retries = 0; clearTimeout(retryTimer); }
   openId = id; openPoint = null;
   if (!quiet) showPanel('<p class="loading">Cargando…</p>');
   try {
@@ -339,13 +363,14 @@ async function openPlace(id, quiet) {
     if (openId !== id) return;
     const v = ok ? body : { ...body, unavailable: true };
     if (openId !== id) return;
-    if (v.unavailable) return showPanel(unavailable(v.error || v.reason, v.serverError));
+    if (v.unavailable) { showPanel(unavailable(v.error || v.reason, v.serverError, v.retry)); return scheduleRetry(v, () => openId === id && openPlace(id, true)); }
+    retries = 0;
     showPanel(render(v));
-  } catch { if (openId === id) showPanel(unavailable('No se pudo cargar este lugar: no hay conexión con el servidor de MARCHECK.')); }
+  } catch (e) { console.error(e); if (openId === id) showPanel(unavailable('No se pudo mostrar este lugar por un error de la aplicación. Recarga la página.')); }
 }
 
 async function openSea(lat, lng, quiet, meta) {
-  if (!quiet) resetSections();
+  if (!quiet) { resetSections(); retries = 0; clearTimeout(retryTimer); }
   if (quiet && openPoint) meta = openPoint.meta;
   openPoint = { lat, lng, meta }; openId = null;
   if (!quiet) showPanel('<p class="loading">Consultando la previsión de esta zona…</p>');
@@ -354,13 +379,24 @@ async function openSea(lat, lng, quiet, meta) {
     if (!openPoint || openPoint.lat !== lat) return;
     const v = ok ? body : { ...body, unavailable: true };
     if (!openPoint || openPoint.lat !== lat) return;
-    if (v.unavailable) return showPanel(unavailable(v.error || v.reason, v.serverError));
+    if (v.unavailable) { showPanel(unavailable(v.error || v.reason, v.serverError, v.retry)); return scheduleRetry(v, () => openPoint && openPoint.lat === lat && openSea(lat, lng, true)); }
+    retries = 0;
     showPanel(render(v));
-  } catch { showPanel(unavailable('Datos temporalmente no disponibles: no hay conexión con el servidor de MARCHECK.')); }
+  } catch (e) { console.error(e); showPanel(unavailable('No se pudo mostrar esta zona por un error de la aplicación. Recarga la página.')); }
 }
 
-function unavailable(msg, detail) {
-  return `<div class="p-head"><h2>Sin datos</h2></div><div class="verdict lv-none"><h3><span class="dot"></span>${esc(msg || 'Datos temporalmente no disponibles')}</h3>${detail ? `<p class="fine">Estado de los proveedores: ${esc(detail)}</p>` : ''}<p class="fine">No mostramos datos inventados. Vuelve a intentarlo en unos minutos.</p></div>`;
+function unavailable(msg, detail, retrying) {
+  return `<div class="p-head"><h2>Sin datos</h2></div><div class="verdict lv-none"><h3><span class="dot"></span>${esc(msg || 'Datos temporalmente no disponibles')}</h3>${detail ? `<p class="fine">Estado de los proveedores: ${esc(detail)}</p>` : ''}<p class="fine">No mostramos datos inventados. ${retrying && retries < MAX_RETRIES ? 'Lo intentamos de nuevo automáticamente en unos segundos.' : 'Vuelve a intentarlo en unos minutos.'}</p></div>`;
+}
+// Reintento automático y espaciado mientras la ficha sigue abierta (servidor arrancando o primeros datos en camino)
+let retries = 0, retryTimer = null;
+const MAX_RETRIES = 8;
+function scheduleRetry(v, fn) {
+  clearTimeout(retryTimer);
+  if (!v.retry || retries >= MAX_RETRIES) return;
+  const wait = Math.min(60, (v.retryInS || 10) * 1.5 ** retries) * 1000;
+  retries++;
+  retryTimer = setTimeout(fn, wait);
 }
 
 const tFmt = (t, tz, o) => new Intl.DateTimeFormat('es-ES', { timeZone: tz || 'Europe/Madrid', ...o }).format(new Date(t * 1000));

@@ -15,6 +15,8 @@ export const config = {
   copernicusFake: process.env.COPERNICUS_FAKE === '1' && process.env.MARCHECK_TEST === '1',
   python: process.env.PYTHON || 'python3',
   copernicusTimeoutMs: num(process.env.COPERNICUS_TIMEOUT_MS, 10 * 60000),
+  // Memoria máxima del proceso de lectura de Copernicus (si la pasa, se corta él y no el servidor)
+  copernicusMaxMB: num(process.env.COPERNICUS_MAX_MB, 330),
   stormglassKey: process.env.STORMGLASS_API_KEY || '',
   stormglassDaily: num(process.env.STORMGLASS_DAILY_REQUESTS, 500),
   noaa: process.env.NOAA !== '0',
@@ -31,7 +33,7 @@ export const config = {
   },
 
   // Cada cuánto se renueva cada ubicación. El oleaje se recalcula en origen pocas veces al día; el tiempo, cada hora.
-  marineRefreshMin: num(process.env.MARINE_REFRESH_MIN, 180),
+  marineRefreshMin: num(process.env.MARINE_REFRESH_MIN, 360), // Copernicus IBI publica 2 veces al día
   weatherRefreshMin: num(process.env.WEATHER_REFRESH_MIN, 60),
   warningsRefreshMin: num(process.env.WARNINGS_REFRESH_MIN, 15),
   schedulerTickMs: num(process.env.SCHEDULER_TICK_MS, 30000),

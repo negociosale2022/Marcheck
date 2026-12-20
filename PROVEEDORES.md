@@ -65,7 +65,7 @@ Todo es visible en `/api/status` → `data.providers`.
 ## 4. Volumen de consultas
 
 - La **malla costera** cubre los 5.025 lugares del catálogo con **614 ubicaciones**.
-- **Mar:** las 614 se renuevan cada 3 horas, con 4 procesos de Copernicus por ronda. Unos **32 procesos al día**.
+- **Mar:** las 614 se renuevan cada 6 horas (Copernicus IBI publica dos veces al día) en **una sola lectura**. Son **4 lecturas al día**.
 - **Tiempo:** 614 consultas a MET Norway por hora como máximo. MET indica en `Expires` cuándo hay datos nuevos y no se repite antes, así que suelen ser bastantes menos.
 - **Abrir una playa del catálogo, cambiar de modo o recargar no genera ninguna consulta a un proveedor.**
 - **Zonas nuevas fuera del catálogo** (coordenadas o búsqueda en vivo): una consulta de mar y otra de tiempo cada una. Hay un máximo de 60 por usuario y 3.000 en total al día.
@@ -88,7 +88,7 @@ Todo es visible en `/api/status` → `data.providers`.
 | 10.000 | 0 € | Starter 7 $ | 7 $/mes |
 | 100.000 | 0 € | Starter 7 $; Standard 25 $ si la memoria no alcanza | 7–25 $/mes + tráfico |
 
-**Memoria (lo que más vigilar):** Node.js llegó a 253–276 MB en las pruebas con miles de usuarios. El proceso de Copernicus ocupó 182 MB con datos sintéticos; con los reales puede ser algo más. Juntos rozan los 512 MB de Starter solo si coinciden un pico de tráfico y una lectura de Copernicus.
+**Memoria (medida en la v2.2):** pico total del contenedor de **381 MB** con arranque en frío + 5.000 usuarios simulados. El lector de Copernicus tiene un tope (`COPERNICUS_MAX_MB`, 330 MB) y, si lo pasa, se corta solo él. Antes: Node.js llegó a 253–276 MB en las pruebas con miles de usuarios. El proceso de Copernicus ocupó 182 MB con datos sintéticos; con los reales puede ser algo más. Juntos rozan los 512 MB de Starter solo si coinciden un pico de tráfico y una lectura de Copernicus.
 
 - Si en Render → **Events** aparece «Out of memory» o reinicios, cambia a Standard.
 - **No lo he podido medir en Render.**

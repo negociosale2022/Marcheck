@@ -125,6 +125,7 @@ const server = http.createServer(async (req, res) => {
       return sendCached(res, 'beach|' + id, 60000, async () => { const v = await svc.beachView(id, ip); return v ? { code: v.unavailable ? 503 : 200, body: v } : { code: 404, body: { error: 'Playa no encontrada en el catálogo' } }; }, { 'Cache-Control': 'public, max-age=300' });
     }
     if (p === '/api/status') return send(res, 200, svc.status(), { 'Cache-Control': 'no-store' });
+    if (p === '/api/diagnostico') return send(res, 200, await svc.diagnose(), { 'Cache-Control': 'no-store' });
     if (p === '/healthz') return send(res, 200, { ok: true });
     if (p.startsWith('/api/')) return send(res, 404, { error: 'Ruta de la API no encontrada' });
 
@@ -176,5 +177,12 @@ if (config.demo && process.env.NODE_ENV === 'production') {
   console.error('ERROR: MARCHECK_DEMO=1 no está permitido con NODE_ENV=production. La web pública solo muestra datos reales.');
   process.exit(1);
 }
+// Un error inesperado en una petición o tarea no debe tumbar el servidor (Render lo reiniciaría y se perdería la caché):
+// se registra y se sigue. Los errores de los proveedores ya se gestionan en la pasarela de datos.
+process.on('unhandledRejection', (e) => console.error(`[${new Date().toISOString()}] ERROR no controlado (promesa):`, e?.stack || e));
+process.on('uncaughtException', (e) => console.error(`[${new Date().toISOString()}] ERROR no controlado:`, e?.stack || e));
+// Tiempo máximo de una petición: por encima del proxy de Render, para que el usuario reciba nuestro mensaje
+server.requestTimeout = 60000; server.headersTimeout = 65000; server.keepAliveTimeout = 65000;
+
 svc.start();
 server.listen(config.port, () => console.log(`MARCHECK escuchando en http://localhost:${config.port}${config.demo ? '  [MODO DEMOSTRACIÓN: datos ficticios]' : ''}`));

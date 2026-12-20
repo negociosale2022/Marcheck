@@ -7,6 +7,8 @@ import { noaaProvider } from './providers/noaa.js';
 import { stormglassProvider } from './providers/stormglass.js';
 import { demoProvider } from './providers/demo.js';
 
+export const lastCopernicus = []; // últimas lecturas (para /api/status)
+
 export function buildProviders(config, log = console.log) {
   if (config.demo) return { providers: [demoProvider()], chains: { marine: ['demo'], weather: ['demo'] } };
   const ua = config.userAgent, u = config.urls, list = [];
@@ -18,7 +20,7 @@ export function buildProviders(config, log = console.log) {
   if (config.aemetKey) list.push(aemetProvider({ apiKey: config.aemetKey, userAgent: ua, base: u.aemet || undefined }));
   else log('AVISO: falta AEMET_API_KEY. Sin ella no hay alternativa a MET Norway para el tiempo (clave gratuita en opendata.aemet.es).');
   // Mar
-  const cm = { username: config.copernicusUser, password: config.copernicusPassword, python: config.python, fake: config.copernicusFake, fakeUrl: u.copernicusFake, timeoutMs: config.copernicusTimeoutMs };
+  const cm = { username: config.copernicusUser, password: config.copernicusPassword, python: config.python, fake: config.copernicusFake, fakeUrl: u.copernicusFake, timeoutMs: config.copernicusTimeoutMs, maxMB: config.copernicusMaxMB, onStats: (st) => { lastCopernicus.unshift(st); lastCopernicus.length = Math.min(lastCopernicus.length, 5); log(`Copernicus ${st.region}: ${st.points} puntos en ${st.seconds} s (${st.mode}, ${st.reads} lecturas, pico ${st.peakMB} MB)${st.warnings.length ? ' · avisos: ' + st.warnings.join(' | ') : ''}`); } };
   if (config.copernicusUser || config.copernicusFake) {
     list.push(copernicusProvider({ ...cm, region: 'ibi' }));
     list.push(copernicusProvider({ ...cm, region: 'global' }));

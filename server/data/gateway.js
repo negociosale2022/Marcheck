@@ -182,7 +182,7 @@ export class Gateway {
     const key = p._key || Gateway.key(kind, p);
     this.store.set(key, {
       kind, key, lat: p.lat, lon: p.lon, provider: prov.id, providerLabel: prov.label,
-      gridLat: r.gridLat ?? null, gridLon: r.gridLon ?? null, area: r.area || null, maxKm: r.maxKm ?? prov.maxKm ?? null,
+      gridLat: r.gridLat ?? null, gridLon: r.gridLon ?? null, area: r.area || null, maxKm: r.maxKm ?? prov.maxKm ?? null, searchedSea: !!r.searchedSea,
       series, hasData, fetchedAt: now, softExpiry: now + ttl, lastError: null, lastErrorAt: null,
       lastReadAt: this.store.get(key)?.lastReadAt || null,
     });
