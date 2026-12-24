@@ -1,6 +1,6 @@
 // MARCHECK — malla costera precalculada y actualización programada.
 // Los 5.025 lugares del catálogo caen en ~530 celdas de 0,1° (~11 km). El servidor mantiene al día esas celdas
-// (y los 85 puntos de consulta de los lugares destacados) por su cuenta, repartiendo las peticiones en el tiempo.
+// (y los 85 puntos de consulta de los lugares destacados) por su cuenta, SOLO a las horas programadas (00:00 y 12:00).
 // Así, abrir cualquier playa del catálogo NO genera consultas a los proveedores: se sirve de la caché compartida.
 // Solo los puntos libres (coordenadas, resultados en vivo de OpenStreetMap) se piden al momento, con límites por usuario.
 import { Gateway } from './gateway.js';
@@ -65,7 +65,8 @@ export class CoastGrid {
   // Consulta de un punto libre: límites por usuario y globales para que nadie pueda agotar los cupos.
   allowDynamic(p, ip) {
     const k = Gateway.key('x', cellOf(p.lat, p.lon));
-    if (this.fixedKeys.has(k) || this.dyn.has(k)) return { ok: true };
+    if (this.fixedKeys.has(k)) return { ok: true };
+    if (this.dyn.has(k)) { this.dyn.get(k).lastReadAt = Date.now(); return { ok: true }; }
     const day = new Date().toISOString().slice(0, 10);
     if (this.dynDay.day !== day) { this.dynDay = { day, n: 0 }; this.ipDay.clear(); }
     const n = this.ipDay.get(ip) || 0;
@@ -77,37 +78,63 @@ export class CoastGrid {
     return { ok: true };
   }
 
-  // ---------- actualización programada, repartida en el tiempo ----------
-  start(tickMs = 30000) {
+  // ---------- actualización programada: SOLO a las horas fijadas (00:00 y 12:00 por defecto) ----------
+  // Cada minuto se comprueba si alguna ubicación tiene datos anteriores a la última hora programada. Si las hay
+  // (justo después de las 00:00/12:00, al arrancar sin caché o tras un fallo), se renuevan TODAS de una vez.
+  // Si un proveedor falla, se conserva la última copia válida y se reintenta con esperas crecientes (10, 20, 40,
+  // 80 y 120 min) hasta conseguirlo o hasta la siguiente hora programada. Fuera de eso, no se consulta nada.
+  start(tickMs = 60000) {
     const tick = () => this.tick().catch((e) => this.log('Error en la actualización programada: ' + e.message));
-    setTimeout(tick, 1000);
+    setTimeout(tick, 1500);
     this.timer = setInterval(tick, tickMs); this.timer.unref?.();
-    this.tickMs = tickMs;
   }
-  // Cada tipo de dato avanza por su cuenta (el oleaje no espera al tiempo) y nunca se solapan dos rondas del mismo tipo.
+
+  // Ubicaciones a mantener: las fijas (catálogo) y las zonas nuevas consultadas en las últimas 24 h
+  pointsFor(kind) {
+    const now = this.now();
+    const dyn = [...this.dyn.values()].filter((d) => now - d.lastReadAt < 24 * 3600e3).map((d) => d.point);
+    const all = [...this.fixed, ...dyn];
+    if (kind === 'extra') return all.filter((p) => /^\d{5}$/.test(p.muniCode || '')); // AEMET: por municipio
+    if (kind === 'marine') return all.map((p) => { const sp = this.gw.meta.seaPoint[Gateway.key('marine', p)]; return sp ? { ...p, ...sp } : p; });
+    return all;
+  }
+
+  now() { return this.gw.now(); }
+
   async tick() {
-    this.running ||= {};
-    await Promise.all(['weather', 'marine'].map(async (kind) => {
+    const sched = this.gw.schedule;
+    if (!sched) return;
+    this.running ||= {}; this.attempt ||= {}; this.runs ||= [];
+    const now = this.now(), slot = sched.lastSlot(now);
+    await Promise.all(Object.keys(this.gw.chains).filter((k) => this.gw.chains[k].length).map(async (kind) => {
       if (this.running[kind]) return;
+      const pts = this.pointsFor(kind);
+      // AEMET da la predicción por municipio: se pide UNA vez por municipio y se comparte con sus zonas
+      const groups = new Map();
+      if (kind === 'extra') for (const p of pts) { if (!groups.has(p.muniCode)) groups.set(p.muniCode, []); groups.get(p.muniCode).push(p); }
+      const reps = kind === 'extra' ? [...groups.values()].map((g) => g[0]) : pts;
+      const isDue = (p) => { const e = this.gw.store.get(Gateway.key(kind, p)); return !e || e.fetchedAt < slot; };
+      const due = reps.filter(isDue);
+      if (!due.length) return;
+      const a = this.attempt[kind];
+      if (!a || a.slot !== slot) this.attempt[kind] = { slot, n: 0, at: 0 };
+      const st = this.attempt[kind];
+      const backoff = st.n === 0 ? 0 : Math.min(120, 10 * 2 ** (st.n - 1)) * 60000;
+      if (now - st.at < backoff) return;
+      st.n++; st.at = now;
       this.running[kind] = true;
-      try { await this.tickKind(kind); } finally { this.running[kind] = false; }
+      const t0 = Date.now();
+      try {
+        await this.gw.refreshMany(kind, due);
+        // una sola copia por municipio en memoria; las zonas la encuentran por su código de municipio
+        if (kind === 'extra') for (const rep of due) this.gw.meta.muniRep[rep.muniCode] = Gateway.key(kind, rep);
+        const left = due.filter(isDue).length;
+        const run = { kind, slot: new Date(slot).toISOString(), slotLabel: sched.label(slot), attempt: st.n, points: due.length, ok: due.length - left, failed: left, seconds: Math.round((Date.now() - t0) / 1000), at: new Date().toISOString() };
+        this.runs.unshift(run); this.runs.length = Math.min(this.runs.length, 12);
+        this.log(`Actualización programada ${run.slotLabel} (${kind}, intento ${st.n}): ${run.ok}/${run.points} ubicaciones en ${run.seconds} s${left ? ` · ${left} sin renovar: se conserva su última copia y se reintentará` : ''}.`);
+        this.gw.persist();
+      } finally { this.running[kind] = false; }
     }));
   }
-  async tickKind(kind) {
-    const now = Date.now();
-    const ttl = this.ttlMin[kind] * 60000;
-    // Cuántas ubicaciones refrescar en esta vuelta para completar la ronda en ~80 % del tiempo de validez
-    const perTick = Math.max(5, Math.ceil(this.fixed.length / Math.max(1, (ttl * 0.8) / (this.tickMs || 30000))));
-    const keyOf = (p) => { const sp = kind === 'marine' && this.gw.meta.seaPoint[Gateway.key('marine', p)]; return Gateway.key(kind, sp ? { ...p, ...sp } : p); };
-    const due = this.fixed.map((p) => {
-      const e = this.gw.store.get(keyOf(p));
-      return { p, e, prio: !e ? 0 : p.featured ? 1 : 2, at: e ? e.softExpiry : 0 };
-    }).filter((x) => !x.e || x.e.softExpiry - now < ttl * 0.1).sort((a, b) => a.prio - b.prio || a.at - b.at);
-    // Mar: todo lo pendiente en una sola lectura (Copernicus lee mapas enteros: el coste no depende de los puntos).
-    // Tiempo: repartido en el tiempo (MET Norway se consulta punto a punto).
-    const batch = (kind === 'marine' ? due : due.slice(0, due.some((x) => !x.e) ? Math.max(perTick, 150) : perTick)).map((x) => x.p);
-    if (!batch.length) return;
-    if (kind === 'marine') await Promise.allSettled(batch.map((p) => this.marine(p, { waitMs: 120000, internal: true })));
-    else await this.gw.refreshMany(kind, batch);
-  }
+
 }

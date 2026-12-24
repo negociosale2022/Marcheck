@@ -33,6 +33,7 @@ Leyenda: ✅ funciona y está probado · ⚠️ programado, pero **sin probar co
 | Mediciones reales (boyas) | ❌ | Esta versión **solo muestra previsiones de modelo** y lo indica en cada ficha |
 | Visibilidad submarina | ❌ | No hay una fuente abierta fiable. La ficha dice «Sin datos fiables» |
 | Probabilidad de lluvia | ⚠️ | MET Norway (proveedor principal del tiempo) no la da en España: sale «Sin datos». Solo aparece si el tiempo viene de AEMET |
+| Actualización solo a las 00:00 y 12:00, mejor fuente por parámetro y carga inmediata (v2.3) | ✅ | Ver `CAMBIOS-v2.3.md` |
 | Sin reinicios por memoria (v2.2) | ✅ | Lector de Copernicus con memoria acotada y vigilante; diagnóstico en `/api/diagnostico`. Ver `DIAGNOSTICO.md` |
 | Sin Open-Meteo | ✅ | Ninguna consulta a Open-Meteo. Todos los proveedores son gratuitos (Stormglass, opcional) |
 | Mareas con el proveedor alternativo de oleaje (Stormglass) | ⚠️ | No se piden (costaría otra petición por zona): si el oleaje viene de Stormglass, las mareas salen «sin datos» |

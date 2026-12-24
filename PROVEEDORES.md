@@ -32,6 +32,10 @@ El servidor lanza `server/copernicus/extract.py` como un proceso aparte, **uno c
 - **Mar:** Copernicus IBI → Copernicus global → (Stormglass, si lo contratas) → NOAA
 - **Tiempo:** MET Norway → AEMET
 
+### Windguru
+
+No se usa. Sus condiciones de API (versión 2026-10) prohíben usar los datos en servicios cuyo contenido principal sean previsiones, y MARCHECK lo es. Detalle en `CAMBIOS-v2.3.md`.
+
 ## 2. Variables de cada modo y su origen
 
 | Modo | Variable | Normal | Si cae la fuente principal |
@@ -42,7 +46,7 @@ El servidor lanza `server/copernicus/extract.py` como un proceso aparte, **uno c
 | BUCEO | Corriente superficial | Copernicus IBI | Copernicus global → **Sin datos** con NOAA |
 | PESCA, SURF | Mareas | Copernicus IBI (nivel del mar con marea) | **Sin datos** |
 | Todos | Viento, rachas, dirección, temperatura | MET Norway | AEMET |
-| PLAYA | Probabilidad de lluvia | **Sin datos** (MET Norway no la da en España) | AEMET (sí la da) |
+| PLAYA | Probabilidad de lluvia | **AEMET**, combinado hora a hora (MET Norway no la da en España) | «No disponible» |
 | BUCEO | Visibilidad bajo el agua | **Sin datos** (ninguna fuente abierta fiable) | — |
 
 ## 3. Límites y cómo los respeta MARCHECK
@@ -65,8 +69,9 @@ Todo es visible en `/api/status` → `data.providers`.
 ## 4. Volumen de consultas
 
 - La **malla costera** cubre los 5.025 lugares del catálogo con **614 ubicaciones**.
-- **Mar:** las 614 se renuevan cada 6 horas (Copernicus IBI publica dos veces al día) en **una sola lectura**. Son **4 lecturas al día**.
-- **Tiempo:** 614 consultas a MET Norway por hora como máximo. MET indica en `Expires` cuándo hay datos nuevos y no se repite antes, así que suelen ser bastantes menos.
+- **Horario:** solo a las **00:00 y a las 12:00**. **Mar:** las 614 ubicaciones en **una sola lectura** de Copernicus por ronda, es decir, **2 lecturas al día**.
+- **AEMET:** una consulta por municipio y ronda: 330 municipios × 2 peticiones × 2 rondas = **1.320 peticiones al día**.
+- **Tiempo:** 614 consultas a MET Norway por ronda, es decir, **1.228 al día**.
 - **Abrir una playa del catálogo, cambiar de modo o recargar no genera ninguna consulta a un proveedor.**
 - **Zonas nuevas fuera del catálogo** (coordenadas o búsqueda en vivo): una consulta de mar y otra de tiempo cada una. Hay un máximo de 60 por usuario y 3.000 en total al día.
 - **El volumen no crece con las visitas.** Por eso el coste de los datos es 0 tengas los usuarios que tengas.

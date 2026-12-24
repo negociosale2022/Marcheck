@@ -2,7 +2,7 @@
 // · La aplicación (HTML, CSS, JS, iconos) se guarda para abrir al instante y funcionar sin conexión.
 // · Los datos (/api/...) siempre se piden primero a la red. Solo si no hay conexión se usa la última copia guardada;
 //   cada respuesta lleva su hora de obtención, y la ficha muestra su antigüedad. Nunca se presentan datos viejos como nuevos.
-const VERSION = 'marcheck-v2.2.0';
+const VERSION = 'marcheck-v2.3.0';
 const SHELL = `${VERSION}-app`;
 const DATA = 'marcheck-datos';
 const FONTS = 'marcheck-fuentes';

@@ -23,11 +23,14 @@ export function shortReason(e) {
     default: return 'error';
   }
 }
-const WINDOW_PAST_S = 26 * 3600, WINDOW_FUTURE_S = 80 * 3600;
+const WINDOW_PAST_S = 26 * 3600, WINDOW_FUTURE_S = 76 * 3600; // 2 actualizaciones al día: +49 h visibles aunque falle una ronda
 
 export class Gateway {
-  constructor({ providers, chains, ttlMin, dataDir, log = console.log, persistEveryMs = 120000, now = () => Date.now() }) {
-    this.now = now; this.log = log; this.ttlMs = { marine: ttlMin.marine * 60000, weather: ttlMin.weather * 60000 };
+  // schedule: horario de actualización (server/data/schedule.js). Con él, las entradas valen hasta la próxima hora
+  // programada y NUNCA se refrescan al leerlas: solo el planificador (grid.js) las renueva a esas horas.
+  constructor({ providers, chains, ttlMin = { marine: 360, weather: 60 }, dataDir, log = console.log, persistEveryMs = 120000, now = () => Date.now(), schedule = null }) {
+    this.now = now; this.log = log; this.schedule = schedule;
+    this.ttlMs = Object.fromEntries(Object.keys(chains).map((k) => [k, (ttlMin[k] ?? 60) * 60000]));
     this.providers = new Map();
     for (const p of providers) {
       p.breaker = new CircuitBreaker(p.id, { baseCooldownMs: 60000, now });
@@ -35,14 +38,14 @@ export class Gateway {
       p.stats = { requests: 0, units: 0, ok: 0, errors: 0, byError: {}, lastOkAt: null, lastLatencyMs: null };
       this.providers.set(p.id, p);
     }
-    this.chains = { marine: chains.marine.filter((id) => this.providers.has(id)), weather: chains.weather.filter((id) => this.providers.has(id)) };
+    this.chains = Object.fromEntries(Object.entries(chains).map(([k, ids]) => [k, ids.filter((id) => this.providers.has(id))]));
     this.store = new Map(); // clave → entrada
     this.inflight = new Map(); // clave → promesa
-    this.pending = { marine: new Map(), weather: new Map() }; // lote en formación
+    this.pending = Object.fromEntries(Object.keys(this.chains).map((k) => [k, new Map()])); // lote en formación
     this.recentFail = new Map(); // clave → { at, error } (evita repetir en bucle consultas que acaban de fallar)
     this.stats = { hits: 0, staleServed: 0, misses: 0, coalesced: 0, batches: 0, upstreamCalls: 0 };
     this.file = dataDir ? path.join(dataDir, 'store.json') : null;
-    this.meta = { seaPoint: {} }; // ubicación costera → punto de mar con datos (se resuelve una sola vez)
+    this.meta = { seaPoint: {}, muniRep: {} }; // punto de mar de cada ubicación costera; municipio → entrada de AEMET
     this.load();
     if (this.file && persistEveryMs) this.persistTimer = setInterval(() => this.persist(), persistEveryMs).unref();
     this.lastBreakerState = {};
@@ -66,7 +69,8 @@ export class Gateway {
     const coolingDown = rf && this.now() - rf.at < 60000;
     if (e) {
       st.staleServed = (st.staleServed || 0) + 1; e.lastReadAt = this.now();
-      if (!coolingDown) this.fetch(kind, p, { background: true }).catch(() => {});
+      // Con horario fijo, una copia nunca se renueva al leerla: se sirve con su antigüedad hasta la próxima actualización
+      if (!coolingDown && !this.schedule) this.fetch(kind, p, { background: true }).catch(() => {});
       return e;
     }
     if (coolingDown) return { missing: true, error: rf.error };
@@ -116,7 +120,7 @@ export class Gateway {
       if (failedKeys.has(it.key)) {
         this.recentFail.set(it.key, { at: this.now(), error: summary });
         const old = this.store.get(it.key);
-        if (old) { old.lastError = summary; old.lastErrorAt = this.now(); old.softExpiry = this.now() + 5 * 60000; } // reintentar dentro de 5 min, sin martillear
+        if (old) { old.lastError = summary; old.lastErrorAt = this.now(); if (!this.schedule) old.softExpiry = this.now() + 5 * 60000; } // se conserva la última copia válida
         it.waiters.forEach((w) => (old ? w.resolve(old) : w.reject(new Error(summary))));
       } else {
         this.recentFail.delete(it.key);
@@ -179,11 +183,12 @@ export class Gateway {
     const series = r.series.filter((s) => s.t >= nowS - WINDOW_PAST_S && s.t <= nowS + WINDOW_FUTURE_S);
     const hasData = !!r.hasData && series.length > 0;
     const ttl = hasData ? Math.max(this.ttlMs[kind], Math.min(r.ttlHintMs || 0, 6 * 3600000)) : 12 * 3600000; // «sin datos» (tierra): no repetir en 12 h
+    const expiry = this.schedule ? this.schedule.nextSlot(now) : now + ttl; // con horario: válida hasta la próxima hora fijada
     const key = p._key || Gateway.key(kind, p);
     this.store.set(key, {
       kind, key, lat: p.lat, lon: p.lon, provider: prov.id, providerLabel: prov.label,
       gridLat: r.gridLat ?? null, gridLon: r.gridLon ?? null, area: r.area || null, maxKm: r.maxKm ?? prov.maxKm ?? null, searchedSea: !!r.searchedSea,
-      series, hasData, fetchedAt: now, softExpiry: now + ttl, lastError: null, lastErrorAt: null,
+      series, hasData, fetchedAt: now, softExpiry: expiry, lastError: null, lastErrorAt: null,
       lastReadAt: this.store.get(key)?.lastReadAt || null,
     });
   }
@@ -217,7 +222,7 @@ export class Gateway {
       if (s.v !== 2) return;
       for (const e of s.entries || []) if (this.providers.has(e.provider)) this.store.set(e.key, e); // nunca mezclar datos de otro modo (p. ej. demostración)
       for (const [id, b] of Object.entries(s.budgets || {})) this.providers.get(id)?.budget.restore(b);
-      this.meta = { seaPoint: {}, ...(s.meta || {}) };
+      this.meta = { seaPoint: {}, muniRep: {}, ...(s.meta || {}) };
       this.log(`Caché de datos cargada: ${this.store.size} ubicaciones.`);
     } catch { /* primera ejecución */ }
   }
@@ -228,7 +233,7 @@ export class Gateway {
     const by = (k) => entries.filter((e) => e.kind === k);
     const age = (list) => { const fresh = list.filter((e) => this.isFresh(e)).length; return { stored: list.length, fresh, stale: list.length - fresh, withData: list.filter((e) => e.hasData).length }; };
     return {
-      cache: { marine: age(by('marine')), weather: age(by('weather')), inflight: this.inflight.size },
+      cache: { ...Object.fromEntries(Object.keys(this.chains).map((k) => [k, age(by(k))])), inflight: this.inflight.size },
       requests: { ...this.stats, dedupRatio: this.stats.hits + this.stats.staleServed + this.stats.misses ? +(1 - this.stats.upstreamCalls / Math.max(1, this.stats.hits + this.stats.staleServed + this.stats.misses + this.stats.coalesced)).toFixed(3) : null },
       chains: this.chains,
       providers: Object.fromEntries([...this.providers.values()].map((p) => [p.id, { label: p.label, kinds: p.kinds, breaker: p.breaker.info(), budget: p.budget.snapshot(), stats: p.stats }])),

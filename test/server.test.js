@@ -17,7 +17,7 @@ test.before(async () => {
   mock = spawn('node', [path.join(root, 'test/mock/upstream.mjs')], { env: { ...process.env, MOCK_PORT: String(MOCK), MOCK_METNO_EXPIRES_S: '2' }, stdio: 'ignore' });
   await wait(400);
   srv = spawn('node', [path.join(root, 'server/index.js')], { env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), DATA_DIR: data, SITE_URL: 'https://marcheck.example',
-    MARCHECK_TEST: '1', METNO_PER_SECOND: '15', COPERNICUS_FAKE: '1', COPERNICUS_FAKE_URL: `http://localhost:${MOCK}`, METNO_URL: `http://localhost:${MOCK}/metno/complete`, NOAA_URL: `http://localhost:${MOCK}/noaa`,
+    MARCHECK_TEST: '1', METNO_PER_SECOND: '200', UPDATE_EVERY_MIN: '0.5', COPERNICUS_FAKE: '1', COPERNICUS_FAKE_URL: `http://localhost:${MOCK}`, METNO_URL: `http://localhost:${MOCK}/metno/complete`, NOAA_URL: `http://localhost:${MOCK}/noaa`,
     AEMET_RSS_URL: `http://localhost:${MOCK}/avisos.xml`, CONTACT_EMAIL: 'pruebas@example.com', SCHEDULER_TICK_MS: '1000',
     WEATHER_REFRESH_MIN: '0.05', MARINE_REFRESH_MIN: '0.05', WARNINGS_REFRESH_MIN: '0.05', MARCHECK_DEMO: '' }, stdio: 'ignore' });
   for (let i = 0; i < 40; i++) { try { const s = await (await fetch(`http://localhost:${PORT}/api/status`)).json(); if (s.sources.weather.lastOk && s.sources.marine.lastOk) break; } catch {} await wait(250); }
@@ -60,15 +60,29 @@ test('cabeceras de seguridad y compresión; el navegador no puede llamar a los p
   assert.equal((await get('/api/places', { 'Accept-Encoding': 'gzip' })).headers.get('content-encoding'), 'gzip');
   assert.equal((await fetch(`http://localhost:${PORT}/api/places`, { method: 'POST' })).status, 405);
 });
-test('actualización automática: el servidor vuelve a pedir datos por sí solo', async () => {
-  const before = await (await fetch(`http://localhost:${MOCK}/calls`)).json();
-  await wait(7000);
-  const after = await (await fetch(`http://localhost:${MOCK}/calls`)).json();
+test('actualización solo a las horas programadas: nada entre medias y todo al llegar la hora', { timeout: 90000 }, async () => {
+  // En las pruebas, las «horas» son cada 30 s (UPDATE_EVERY_MIN=0.5); en la web pública, 00:00 y 12:00.
+  const st = async () => (await fetch(`http://localhost:${PORT}/api/status`)).json();
+  const calls = async () => (await fetch(`http://localhost:${MOCK}/calls`)).json();
   const n = (o, k) => o[k] || 0;
-  assert.ok(n(after, 'metno') > n(before, 'metno'), `tiempo: ${n(before, 'metno')} → ${n(after, 'metno')}`);
-  assert.ok(n(after, 'cmems-ibi') > n(before, 'cmems-ibi'), `mar: ${n(before, 'cmems-ibi')} → ${n(after, 'cmems-ibi')}`);
-  assert.ok(after.rss > before.rss, `avisos: ${before.rss} → ${after.rss}`);
+  let s = await st();
+  // esperar a que termine la ronda en curso y quede tiempo hasta la siguiente
+  while (s.schedule.nextSlot - s.serverTime < 18000 || s.data.cache.inflight > 0) { await wait(1000); s = await st(); }
+  const a = await calls();
+  // usuarios leyendo entre dos horas: no generan consultas
+  for (let i = 0; i < 20; i++) await fetch(`http://localhost:${PORT}/api/places`);
+  await wait(Math.max(0, s.schedule.nextSlot - Date.now() - 3000));
+  const b = await calls();
+  assert.equal(n(b, 'metno'), n(a, 'metno'), 'tiempo: ninguna consulta entre dos horas programadas');
+  assert.equal(n(b, 'cmems-ibi'), n(a, 'cmems-ibi'), 'mar: ninguna consulta entre dos horas programadas');
+  await wait(15000); // llega la hora: ronda completa
+  const c = await calls();
+  assert.ok(n(c, 'metno') >= n(b, 'metno') + 500, `tiempo renovado al llegar la hora: ${n(b, 'metno')} → ${n(c, 'metno')}`);
+  assert.ok(n(c, 'cmems-ibi') > n(b, 'cmems-ibi'), `mar renovado al llegar la hora: ${n(b, 'cmems-ibi')} → ${n(c, 'cmems-ibi')}`);
+  s = await st();
+  assert.ok(s.schedule.runs.length >= 2 && s.schedule.runs.every((r) => r.failed === 0), JSON.stringify(s.schedule.runs[0]));
 });
+
 test('el modo demostración no puede arrancar en producción', async () => {
   const p = spawn('node', [path.join(root, 'server/index.js')], { env: { ...process.env, NODE_ENV: 'production', MARCHECK_DEMO: '1', PORT: '8932', DATA_DIR: data } });
   const code = await new Promise((r) => p.on('exit', r));

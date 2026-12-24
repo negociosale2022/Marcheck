@@ -5,6 +5,8 @@ export const config = {
   port: num(process.env.PORT, 8080),
   demo: process.env.MARCHECK_DEMO === '1',           // datos ficticios SOLO para pruebas locales
   siteUrl: (process.env.SITE_URL || '').replace(/\/+$/, ''), // p. ej. https://marcheck.onrender.com (para SEO)
+  // Catálogo (parte del proyecto) y caché de datos (puede ir en un disco persistente de Render)
+  catalogDir: process.env.CATALOG_DIR || new URL('../data/', import.meta.url).pathname,
   dataDir: process.env.DATA_DIR || new URL('../data/', import.meta.url).pathname,
 
   // ---- Proveedores de datos (todas las consultas las hace el servidor; las claves nunca llegan al navegador) ----
@@ -36,7 +38,14 @@ export const config = {
   marineRefreshMin: num(process.env.MARINE_REFRESH_MIN, 360), // Copernicus IBI publica 2 veces al día
   weatherRefreshMin: num(process.env.WEATHER_REFRESH_MIN, 60),
   warningsRefreshMin: num(process.env.WARNINGS_REFRESH_MIN, 15),
-  schedulerTickMs: num(process.env.SCHEDULER_TICK_MS, 30000),
+  schedulerTickMs: num(process.env.SCHEDULER_TICK_MS, 60000),
+  // Horas de actualización de los datos (hora peninsular). Fuera de ellas no se consulta a ningún proveedor,
+  // salvo zonas nuevas fuera del catálogo (una vez) y reintentos tras un fallo.
+  updateHours: (process.env.UPDATE_HOURS || '0,12').split(',').map(Number).filter((h) => h >= 0 && h < 24),
+  updateTz: process.env.UPDATE_TZ || 'Europe/Madrid',
+  // Solo pruebas automáticas: «horas» cada N minutos (exige MARCHECK_TEST=1)
+  test: process.env.MARCHECK_TEST === '1', // pruebas automáticas contra el simulador (nunca en la web pública)
+  updateEveryMin: process.env.MARCHECK_TEST === '1' ? num(process.env.UPDATE_EVERY_MIN, 0) : 0,
   forecastDays: 3,
 
   // Zonas fuera del catálogo (coordenadas, resultados en vivo): límites para que nadie agote los cupos.
@@ -46,12 +55,13 @@ export const config = {
   pointPerIpPerMin: num(process.env.REQUESTS_PER_IP_PER_MIN, 60),
 
   // A partir de estas antigüedades los datos se marcan como desactualizados.
-  staleMarineH: 9,
-  staleWeatherH: 3,
+  // Con dos actualizaciones al día, un dato es «actual» hasta 13 h (una ronda + margen); después se marca como antiguo
+  staleMarineH: 13,
+  staleWeatherH: 13,
   staleWarningsH: 2,
   // Más allá de esta antigüedad, una previsión ya no se muestra (se informa de la última actualización disponible).
-  maxMarineH: num(process.env.MAX_MARINE_AGE_H, 24),
-  maxWeatherH: num(process.env.MAX_WEATHER_AGE_H, 12),
+  maxMarineH: num(process.env.MAX_MARINE_AGE_H, 48),
+  maxWeatherH: num(process.env.MAX_WEATHER_AGE_H, 48),
 
   // Avisos AEMET (RSS público de Meteoalerta, sin clave).
   aemetRssUrl: process.env.AEMET_RSS_URL || 'https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/rss/CAP_AFAE_wah_RSS.xml',

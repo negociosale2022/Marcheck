@@ -148,7 +148,16 @@ async function loadPlaces() {
     document.documentElement.style.setProperty('--banner-h', j.status.demo ? $('#demo-banner').offsetHeight + 'px' : '0px');
     const w = j.status.sources?.weather?.lastOk;
     const err = j.status.sources?.weather?.lastError || j.status.sources?.marine?.lastError;
-    $('#home-status').textContent = w ? `Datos actualizados automáticamente. Última actualización: ${timeAgo(w)}${err ? ' (los proveedores no responden ahora mismo; se reintenta automáticamente)' : ''}. Previsiones de modelo, no mediciones.` : err ? 'Datos temporalmente no disponibles: ningún proveedor de datos responde ahora mismo. El servidor lo reintenta automáticamente.' : 'Obteniendo los primeros datos…';
+    const sc = j.status.schedule;
+    const plan = sc ? ` Se actualiza a las ${sc.hours.map((h) => String(h).padStart(2, '0') + ':00').join(' y ')}; próxima actualización a las ${sc.nextLabel}.` : '';
+    $('#home-status').textContent = w
+      ? `Datos de las ${new Date(w).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} (${timeAgo(w)})${err ? '; los proveedores no responden ahora mismo: se muestran los últimos datos válidos y se reintenta automáticamente' : ''}.${plan} Previsiones de modelo, no mediciones.`
+      : err ? `Datos temporalmente no disponibles: ningún proveedor de datos responde ahora mismo. El servidor lo reintenta automáticamente.${plan}` : `Obteniendo los primeros datos… (se completa solo en unos minutos)${plan}`;
+    // La web se pone al día sola: poco después de cada actualización programada y, mientras falten datos, cada 3 min
+    clearTimeout(placesRetry);
+    const incomplete = !w || places.some((p) => !p.now);
+    const untilNext = sc ? sc.nextSlot - Date.now() + 8 * 60000 : 30 * 60000;
+    placesRetry = setTimeout(loadPlaces, Math.max(60000, incomplete ? Math.min(untilNext, 3 * 60000) : untilNext));
     renderFeatured();
   } catch (e) {
     // Sin datos del servidor (reiniciándose, despertando o sin conexión): se explica y se reintenta solo
@@ -648,6 +657,8 @@ function sources(v) {
     <p><b>Tipo de dato:</b> previsiones de modelos numéricos. Esta versión no muestra mediciones de boyas.</p>
     <p><b>Mar:</b> ${esc(f.marine?.provider || 'sin proveedor disponible')} · actualizado ${t(f.marine)}</p>
     <p><b>Tiempo:</b> ${esc(f.weather?.provider || 'sin proveedor disponible')} · actualizado ${t(f.weather)}</p>
+    ${Object.values(f.params || {}).map((x) => `<p><b>${esc(x.name)}:</b> ${esc(x.provider)} (donde la fuente principal no lo da) · actualizado ${t(x)}</p>`).join('')}
+    ${f.schedule ? `<p><b>Actualización:</b> dos veces al día, a las ${f.schedule.hours.map((h) => String(h).padStart(2, '0') + ':00').join(' y ')} (hora peninsular). Próxima: ${esc(f.schedule.nextLabel)}. Entre medias se muestra la última previsión guardada con su antigüedad.</p>` : ''}
     <p class="muted small">Todas las consultas las hace el servidor de MARCHECK y se comparten entre usuarios. Si un proveedor falla, se usa otro compatible; si ninguno responde, se indica la antigüedad de la última previsión.</p>
     <p><b>Avisos:</b> AEMET Meteoalerta · comprobado ${t(f.warnings)}. Los avisos se asocian por provincia o litoral; consulta siempre <a href="https://www.aemet.es/es/eltiempo/prediccion/avisos" rel="noopener">aemet.es</a>.</p>
     <p>Catálogo de playas: IGN (Nomenclátor Geográfico Básico, CC BY 4.0), listado oficial de playas de AEMET y © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ODbL); búsqueda en vivo con Photon (komoot).</p>
@@ -657,7 +668,7 @@ function sources(v) {
 
 // Atribución obligatoria de cada proveedor que ha dado datos a esta ficha
 function attribution(f) {
-  const ids = new Set([f.marine?.providerId, f.weather?.providerId].filter(Boolean));
+  const ids = new Set([f.marine?.providerId, f.weather?.providerId, ...(Object.keys(f.params || {}).length ? ['aemet'] : [])].filter(Boolean));
   const out = [];
   if ([...ids].some((x) => x.startsWith('copernicus'))) out.push('Generado con información del <a href="https://marine.copernicus.eu/" rel="noopener">Servicio Marino Copernicus de la UE</a>');
   if (ids.has('noaa')) out.push('Oleaje: NOAA WaveWatch III, distribuido por <a href="https://www.pacioos.hawaii.edu/" rel="noopener">PacIOOS</a>');

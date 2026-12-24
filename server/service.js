@@ -9,6 +9,7 @@ import { DEMO_WARNINGS } from './demo.js';
 import { Gateway } from './data/gateway.js';
 import { CoastGrid, cellOf } from './data/grid.js';
 import { buildProviders, lastCopernicus } from './data/setup.js';
+import { makeSchedule } from './data/schedule.js';
 
 const fetchWarnings = config.demo ? async () => DEMO_WARNINGS : aemetFetch;
 
@@ -16,18 +17,18 @@ import { buildIndex, search as searchIndex, filterOptions, nearby as nearbyList,
 
 const CACHE_FILE = path.join(config.dataDir, 'warnings.json');
 // Lugares destacados: se actualizan de forma programada y aparecen con color en el mapa.
-const catalog = JSON.parse(fs.readFileSync(path.join(config.dataDir, 'catalog.json'), 'utf8')).places;
+const catalog = JSON.parse(fs.readFileSync(path.join(config.catalogDir, 'catalog.json'), 'utf8')).places;
 // Catálogo completo (OpenStreetMap), generado con scripts/build-catalog.mjs. Sus datos se piden al abrirlos y se cachean por zona.
 export const allPlaces = loadBeaches();
 const index = buildIndex(allPlaces);
 // Localidades costeras (INE) para buscar por zona
-const localities = (() => { try { return JSON.parse(fs.readFileSync(path.join(config.dataDir, 'localities.json'), 'utf8')).places; } catch { return []; } })();
+const localities = (() => { try { return JSON.parse(fs.readFileSync(path.join(config.catalogDir, 'localities.json'), 'utf8')).places; } catch { return []; } })();
 const locIndex = buildIndex(localities);
 const filters = filterOptions(allPlaces);
 
 function loadBeaches() {
   const out = catalog.map((p) => ({ ...p }));
-  const f = path.join(config.dataDir, 'beaches.json');
+  const f = path.join(config.catalogDir, 'beaches.json');
   if (!fs.existsSync(f)) { console.log('Aviso: no existe data/beaches.json. Ejecuta «npm run catalog» para cargar el catálogo completo de OpenStreetMap.'); return out; }
   const osm = JSON.parse(fs.readFileSync(f, 'utf8')).places || [];
   for (const e of osm) {
@@ -59,9 +60,10 @@ function log(msg) { console.log(`[${new Date().toISOString()}] ${msg}`); }
 
 // ---------- pasarela de datos (caché compartida + proveedores) ----------
 const { providers, chains } = buildProviders(config, log);
+export const schedule = makeSchedule({ hours: config.updateHours, tz: config.updateTz, everyMin: config.updateEveryMin });
 export const gateway = new Gateway({
-  providers, chains, dataDir: config.dataDir, log,
-  ttlMin: { marine: config.marineRefreshMin, weather: config.weatherRefreshMin },
+  providers, chains, dataDir: config.dataDir, log, schedule,
+  ttlMin: { marine: config.marineRefreshMin, weather: config.weatherRefreshMin, extra: config.weatherRefreshMin },
 });
 const grid = new CoastGrid({
   gateway, featured: catalog, places: allPlaces, log,
@@ -102,6 +104,7 @@ export function start() {
     refreshWarnings().then((ok) => setTimeout(tick, (ok ? config.warningsRefreshMin : Math.min(10, config.warningsRefreshMin)) * 60000));
   }, due + Math.random() * 3000);
   grid.start(config.schedulerTickMs);
+  log(`Actualización de datos: solo a las ${schedule.everyMin ? `cada ${schedule.everyMin} min (PRUEBAS)` : schedule.hours.map((h) => String(h).padStart(2, '0') + ':00').join(' y ') + ` (${schedule.tz})`}. Próxima: ${schedule.label(schedule.nextSlot())}.`);
   log(`Malla costera: ${grid.fixed.length} ubicaciones fijas (85 destacadas + zonas del catálogo de ${allPlaces.length} lugares).`);
   const bye = () => { gateway.persist(); saveWarnings(); process.exit(0); };
   process.once('SIGTERM', bye); process.once('SIGINT', bye);
@@ -115,8 +118,8 @@ export function distKm(a, b, c, d) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-const STALE_H = { marine: config.staleMarineH, weather: config.staleWeatherH, warnings: config.staleWarningsH };
-const MAX_H = { marine: config.maxMarineH, weather: config.maxWeatherH };
+const STALE_H = { marine: config.staleMarineH, weather: config.staleWeatherH, extra: config.staleWeatherH, warnings: config.staleWarningsH };
+const MAX_H = { marine: config.maxMarineH, weather: config.maxWeatherH, extra: config.maxWeatherH };
 const ageH = (e) => (e?.fetchedAt ? (Date.now() - e.fetchedAt) / 3600000 : Infinity);
 // Una entrada solo se usa si existe y no es demasiado antigua. Nunca se presenta un dato viejo como actual.
 const usable = (kind, e) => (e && !e.missing && Array.isArray(e.series) && ageH(e) <= MAX_H[kind] ? e : null);
@@ -135,21 +138,54 @@ function freshness(kind, e) {
 }
 
 export { MARINE_MAX_KM } from '../public/datacore.js';
-export function buildView(place, mEntry, wEntry, extra = {}) {
-  const m = usable('marine', mEntry), w = usable('weather', wEntry);
+// Mejor fuente por parámetro: el tiempo sale de MET Norway; lo que MET no da para una hora (probabilidad de lluvia
+// en España, rachas más allá de ~60 h…) se toma de AEMET para ESA hora, si AEMET lo da. Nunca se inventa: si ninguna
+// fuente da un parámetro, queda vacío y la ficha dice «No disponible».
+const FILL = ['precipProb', 'gust', 'wind', 'windDir', 'airTemp'];
+const PARAM_NAMES = { precipProb: 'Probabilidad de lluvia', gust: 'Rachas', wind: 'Viento', windDir: 'Dirección del viento', airTemp: 'Temperatura del aire' };
+function complement(w, x) {
+  if (!x?.hasData) return { w, filled: {} };
+  if (!w) return { w: x, filled: {}, whole: true };
+  const xs = new Map(x.series.map((s) => [s.t, s]));
+  const filled = {};
+  const series = w.series.map((s) => {
+    const a = xs.get(s.t);
+    if (!a) return s;
+    const o = { ...s };
+    for (const k of FILL) if (o[k] == null && a[k] != null) { o[k] = a[k]; filled[k] = (filled[k] || 0) + 1; }
+    return o;
+  });
+  return { w: { ...w, series }, filled };
+}
+
+export function buildView(place, mEntry, wEntry, extra = {}, xEntry = null) {
+  const m = usable('marine', mEntry), x = usable('extra', xEntry);
+  const { w, filled, whole } = complement(usable('weather', wEntry), x);
   const { now, hours, grid: g } = viewData(place, m, w);
+  // origen de cada parámetro del tiempo (los completados con AEMET se indican uno a uno)
+  const params = {};
+  for (const k of FILL) if (filled[k]) params[k] = { name: PARAM_NAMES[k], provider: x.providerLabel, fetchedAt: x.fetchedAt };
   return {
     ...place,
     ...extra,
     dataKind: 'forecast', // siempre previsión de modelo; ninguna medición en esta versión
     now, hours, grid: g,
     warnings: warningsFor(warn.list, place.warnKeys),
-    freshness: { marine: freshness('marine', mEntry), weather: freshness('weather', wEntry), warnings: { fetchedAt: warn.meta.lastOk, stale: !warn.meta.lastOk || (Date.now() - warn.meta.lastOk) / 3600000 > STALE_H.warnings, sourceError: warn.meta.consecutiveErrors ? warn.meta.lastError : null } },
+    freshness: { marine: freshness('marine', mEntry), weather: whole ? freshness('extra', xEntry) : freshness('weather', wEntry), params, schedule: scheduleInfo(), warnings: { fetchedAt: warn.meta.lastOk, stale: !warn.meta.lastOk || (Date.now() - warn.meta.lastOk) / 3600000 > STALE_H.warnings, sourceError: warn.meta.consecutiveErrors ? warn.meta.lastError : null } },
     noMarine: !!m && !m.hasData, // el proveedor responde, pero no hay mar en este punto (tierra)
     marineError: !m && !!(mEntry?.missing || mEntry?.lastError || !mEntry),
     demo: config.demo,
   };
 }
+
+// Información del horario de actualización para la web
+export function scheduleInfo() {
+  const now = Date.now(), last = schedule.lastSlot(now), next = schedule.nextSlot(now);
+  return { hours: schedule.hours, tz: schedule.tz, lastSlot: last, lastLabel: schedule.label(last), nextSlot: next, nextLabel: schedule.label(next) };
+}
+
+// AEMET por municipio: una entrada compartida por todas las zonas del mismo municipio
+const extraFor = (pt) => (pt.muniCode && gateway.meta.muniRep[pt.muniCode] ? gateway.store.get(gateway.meta.muniRep[pt.muniCode]) || null : null);
 
 const seaPointFor = (pt) => { const s = gateway.meta.seaPoint[Gateway.key('marine', pt)]; return s ? { ...pt, lat: s.lat, lon: s.lon } : pt; };
 const featuredPoint = (p) => grid.pointForPlace(p);
@@ -159,7 +195,7 @@ export function placeView(id) {
   const p = catalog.find((x) => x.id === id);
   if (!p) return null;
   const pt = featuredPoint(p);
-  return buildView(p, gateway.peek('marine', seaPointFor(pt)), gateway.peek('weather', pt));
+  return buildView(p, gateway.peek('marine', seaPointFor(pt)), gateway.peek('weather', pt), {}, extraFor(pt));
 }
 
 let sumCache = { at: 0, data: null };
@@ -205,7 +241,7 @@ export function inSpain(lat, lon) {
 // los puntos libres, su celda de 0,1° (con límites diarios por usuario).
 async function fetchFor(pt) {
   const [m, w] = await Promise.all([grid.marine(pt, { waitMs: 12000 }), gateway.get('weather', pt, { waitMs: 12000 })]);
-  return { m, w };
+  return { m, w, x: extraFor(pt) }; // AEMET (complemento): solo de la actualización programada
 }
 
 function noDataReply(base, m, w) {
@@ -242,9 +278,9 @@ export async function pointView(lat, lon, meta = null, ip = '') {
       return { unavailable: true, reason: allow.reason };
     }
   }
-  const { m, w } = await fetchFor(pt);
-  if (!usable('marine', m) && !usable('weather', w)) return noDataReply(base, m, w);
-  return buildView({ ...base, lat, lon }, m, w, { cell });
+  const { m, w, x } = await fetchFor(pt);
+  if (!usable('marine', m) && !usable('weather', w) && !usable('extra', x)) return noDataReply(base, m, w);
+  return buildView({ ...base, lat, lon }, m, w, { cell }, x);
 }
 
 // Playa del catálogo: destacada (sus datos programados) o del catálogo completo (la celda precalculada de su zona).
@@ -254,15 +290,15 @@ export async function beachView(id, ip = '') {
   const trust = { status: p.status || 'abierta', notes: p.notes || [], sources: p.src || [] };
   if (p.featured) {
     const pt = featuredPoint(p);
-    const { m, w } = await fetchFor(pt);
-    if (!usable('marine', m) && !usable('weather', w)) return noDataReply(p, m, w);
-    return { ...buildView(p, m, w), alt: p.alt, ...trust };
+    const { m, w, x } = await fetchFor(pt);
+    if (!usable('marine', m) && !usable('weather', w) && !usable('extra', x)) return noDataReply(p, m, w);
+    return { ...buildView(p, m, w, {}, x), alt: p.alt, ...trust };
   }
   return pointView(p.lat, p.lon, { id: p.id, name: p.name, alt: p.alt, muni: p.muni, prov: p.prov, ccaa: p.ccaa, island: p.island, type: p.type, src: Array.isArray(p.src) ? p.src[0] : p.src, muniCode: p.muniCode, catalogPoint: grid.pointForPlace(p), ...trust }, ip);
 }
 
 // Estado reducido para la portada (sin detalles internos de proveedores)
-export function publicStatus() { const s = status(); return { demo: s.demo, sources: s.sources, catalogSize: s.catalogSize, searchCatalogSize: s.searchCatalogSize, serverTime: s.serverTime }; }
+export function publicStatus() { const s = status(); return { demo: s.demo, sources: s.sources, schedule: scheduleInfo(), catalogSize: s.catalogSize, searchCatalogSize: s.searchCatalogSize, serverTime: s.serverTime }; }
 
 // ---------- estado (para /api/status y la portada) ----------
 export function status() {
@@ -288,8 +324,12 @@ export function status() {
     },
     data: d,
     grid: { fixedLocations: grid.fixed.length, dynamicLocations: grid.dyn.size, newZonesToday: grid.dynDay.n },
+    schedule: { ...scheduleInfo(), runs: grid.runs || [] },
     copernicusRuns: lastCopernicus,
     memoryMB: Math.round(process.memoryUsage().rss / 1048576),
+    heapMB: Math.round(process.memoryUsage().heapUsed / 1048576),
+    heapTotalMB: Math.round(process.memoryUsage().heapTotal / 1048576),
+    externalMB: Math.round(process.memoryUsage().external / 1048576),
     uptimeS: Math.round(process.uptime()),
     catalogSize: catalog.length,
     searchCatalogSize: allPlaces.length,

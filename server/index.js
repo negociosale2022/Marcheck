@@ -55,7 +55,7 @@ function loadStatic(file) {
 // el mismo trabajo para cada usuario. Los datos se renuevan como mucho cada hora, así que 60 s no retrasan nada.
 // Se guarda solo comprimido y con un tope de memoria (RESPONSE_CACHE_MB), para caber en servidores de 512 MB.
 const respCache = new Map(); let respBytes = 0;
-const RESP_MAX = Number(process.env.RESPONSE_CACHE_MB || 32) * 1048576;
+const RESP_MAX = Number(process.env.RESPONSE_CACHE_MB || 16) * 1048576;
 const pending = new Map();
 async function sendCached(res, key, ttlMs, produce, headers = {}) {
   let e = respCache.get(key);
@@ -184,5 +184,6 @@ process.on('uncaughtException', (e) => console.error(`[${new Date().toISOString(
 // Tiempo máximo de una petición: por encima del proxy de Render, para que el usuario reciba nuestro mensaje
 server.requestTimeout = 60000; server.headersTimeout = 65000; server.keepAliveTimeout = 65000;
 
+if (process.env.RENDER && config.test) { console.error('MARCHECK_TEST=1 es solo para pruebas automáticas: no se permite en Render.'); process.exit(1); }
 svc.start();
 server.listen(config.port, () => console.log(`MARCHECK escuchando en http://localhost:${config.port}${config.demo ? '  [MODO DEMOSTRACIÓN: datos ficticios]' : ''}`));

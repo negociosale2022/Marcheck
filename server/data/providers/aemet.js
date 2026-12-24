@@ -8,20 +8,17 @@ import { request, ProviderError, Budget } from '../resilience.js';
 const DIR = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SO: 225, O: 270, NO: 315 };
 const latin = new TextDecoder('iso-8859-15');
 
-export function aemetProvider({ apiKey, userAgent, base = 'https://opendata.aemet.es/opendata' }) {
-  // La predicción es por municipio: varias zonas del mismo municipio comparten una sola consulta (60 min)
-  const memo = new Map();
+export function aemetProvider({ apiKey, userAgent, base = 'https://opendata.aemet.es/opendata', perSecond = 0.75, perMinute = 30 }) {
+  // La predicción es por municipio: el planificador pide una vez por municipio y la comparte (grid.js)
   return {
     id: 'aemet', label: 'AEMET OpenData (predicción municipal)', kinds: ['weather'], batchMax: 1,
-    budget: new Budget({ perMinute: 30 }), // 2 peticiones por municipio → 15 municipios/min como máximo
-    rate: { perSecond: 0.75, concurrency: 1 },
-    backgroundShare: 0, // solo para usuarios que esperan (su límite no está publicado)
+    budget: new Budget({ perMinute }), // 2 peticiones por municipio → 15 municipios/min como máximo
+    rate: { perSecond, concurrency: 1 },
+    // Solo 2 rondas al día y un ritmo prudente (su límite no está publicado): una consulta por municipio y ronda
     supports: (kind, p) => /^\d{5}$/.test(p.muniCode || ''),
     cost: () => 2,
     async fetch(kind, pts) {
       const p = pts[0];
-      const m = memo.get(p.muniCode);
-      if (m && Date.now() - m.at < 3600e3) return [m.value];
       const headers = { 'User-Agent': userAgent, api_key: apiKey, Accept: 'application/json' };
       const r1 = await request(`${base}/api/prediccion/especifica/municipio/horaria/${p.muniCode}`, { headers, timeoutMs: 15000 });
       let meta;
@@ -34,8 +31,6 @@ export function aemetProvider({ apiKey, userAgent, base = 'https://opendata.aeme
       let data;
       try { data = JSON.parse(latin.decode(r2.body)); } catch { throw new ProviderError('parse', 'AEMET: datos no válidos'); }
       const value = parseAemetHourly(data, p.tz || tzForMuni(p.muniCode));
-      memo.set(p.muniCode, { at: Date.now(), value });
-      if (memo.size > 3000) memo.delete(memo.keys().next().value);
       return [value];
     },
   };

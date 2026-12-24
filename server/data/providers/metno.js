@@ -7,7 +7,6 @@
 import { request, ProviderError, Budget } from '../resilience.js';
 
 export function metnoProvider({ userAgent, url = 'https://api.met.no/weatherapi/locationforecast/2.0/complete', perSecond = 8 }) {
-  const memo = new Map(); // clave → { lastModified, expires, value }
   return {
     id: 'metno', label: 'MET Norway (Locationforecast)', kinds: ['weather'], batchMax: 1,
     budget: new Budget({ perMinute: Math.max(600, perSecond * 60) }), // siempre por debajo de 20/s
@@ -15,22 +14,16 @@ export function metnoProvider({ userAgent, url = 'https://api.met.no/weatherapi/
     supports: () => true,
     cost: () => 1,
     async fetch(kind, pts) {
+      // Con 2 actualizaciones al día, cada consulta llega siempre después de la hora «Expires» que indica MET Norway
+      // (≈ 30–60 min), así que no hace falta guardar copias propias (ahorra memoria).
       const p = pts[0];
-      const lat = p.lat.toFixed(4), lon = p.lon.toFixed(4), key = `${lat},${lon}`;
-      const m = memo.get(key);
-      if (m && Date.now() < m.expires) return [{ ...m.value, ttlHintMs: m.expires - Date.now() }]; // MET pide no repetir antes de Expires
-      const headers = { 'User-Agent': userAgent, Accept: 'application/json' };
-      if (m?.lastModified) headers['If-Modified-Since'] = m.lastModified;
-      const r = await request(`${url}?lat=${lat}&lon=${lon}`, { headers, timeoutMs: 15000 });
-      const expires = Date.parse(r.headers.get('expires') || '') || Date.now() + 30 * 60000;
-      if (r.status === 304 && m) { m.expires = expires; return [{ ...m.value, ttlHintMs: expires - Date.now() }]; }
+      const lat = p.lat.toFixed(4), lon = p.lon.toFixed(4);
+      const r = await request(`${url}?lat=${lat}&lon=${lon}`, { headers: { 'User-Agent': userAgent, Accept: 'application/json' }, timeoutMs: 15000 });
       let json;
       try { json = JSON.parse(r.body.toString('utf8')); } catch { throw new ProviderError('parse', 'respuesta no válida'); }
-      const value = parseMetno(json);
-      memo.set(key, { lastModified: r.headers.get('last-modified'), expires, value });
-      if (memo.size > 3000) memo.delete(memo.keys().next().value);
-      return [{ ...value, ttlHintMs: expires - Date.now() }];
+      return [parseMetno(json)];
     },
+
   };
 }
 

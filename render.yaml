@@ -28,3 +28,15 @@ services:
         sync: false
       - key: STORMGLASS_API_KEY  # OPCIONAL y de pago: déjala vacía si no la contratas
         sync: false
+      - key: UPDATE_HOURS        # horas de actualización de los datos (hora peninsular)
+        value: "0,12"
+    # OPCIONAL (recomendado, 0,25 $/mes por 1 GB; requiere plan de pago como Starter): disco persistente para la
+    # caché. Con él, tras un reinicio o un despliegue la web muestra al instante los datos de la última actualización
+    # (00:00 o 12:00) sin volver a pedirlos. Sin él también funciona: al arrancar sin caché se descargan una vez
+    # (1–25 min según la fuente) y mientras tanto se ven los datos que vayan llegando.
+    # Para activarlo, quita las «#» de las 5 líneas siguientes:
+    # disk:
+    #   name: marcheck-cache
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # (y añade arriba, en envVars:  - key: DATA_DIR / value: /var/data)

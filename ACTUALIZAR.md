@@ -1,5 +1,9 @@
 # Cómo actualizar MARCHECK sin perder funcionalidades
 
+## 0. Pasar a la versión 2.3 (actualización a las 00:00 y 12:00)
+
+Sustituye los archivos del repositorio por los de este paquete. Las variables de Render no cambian. Opcional: activa el disco persistente siguiendo las instrucciones de `render.yaml`. Novedades y pruebas: `CAMBIOS-v2.3.md`. En los logs verás «Actualización de datos: solo a las 00:00 y 12:00 (Europe/Madrid)» y, tras cada ronda, «Actualización programada 12:00 (marine…)».
+
 ## 1. Pasar a la versión 2.2 (corrección de los reinicios)
 
 Si vienes de la 2.1, basta con sustituir los archivos (paso 3): las variables de Render no cambian. Ver `DIAGNOSTICO.md`.

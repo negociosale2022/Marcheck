@@ -39,7 +39,7 @@ WAV = {'VHM0': 'waveHeight', 'VMDR': 'waveDir', 'VTPK': 'wavePeriod', 'VHM0_SW1'
 PHY = ['thetao', 'uo', 'vo', 'zos']
 SEARCH_KM = 12.0
 GEO_MAX_POINTS = int(os.environ.get('COPERNICUS_GEO_MAX', '12'))  # hasta aquí, lectura por series; más, por mapas
-THREADS = max(1, int(os.environ.get('COPERNICUS_THREADS', '3')))
+THREADS = max(1, int(os.environ.get('COPERNICUS_THREADS', '2')))
 FAKE = os.environ.get('COPERNICUS_FAKE') == '1'  # solo pruebas automáticas: datos sintéticos, nunca en producción
 
 
@@ -282,10 +282,10 @@ def main():
     import datetime as dt
     from zoneinfo import ZoneInfo
     now = dt.datetime.now(dt.timezone.utc)
-    # Desde la medianoche de hoy (hora peninsular, -1 h: sirve también para Canarias) → mareas del día; hasta +50 h.
+    # Desde la medianoche de hoy (hora peninsular, -1 h: sirve también para Canarias) → mareas del día; hasta +74 h.
     local = now.astimezone(ZoneInfo('Europe/Madrid'))
     start = (local.replace(hour=0, minute=0, second=0, microsecond=0) - dt.timedelta(hours=1)).astimezone(dt.timezone.utc)
-    end = now + dt.timedelta(hours=50)
+    end = now + dt.timedelta(hours=74)  # 2 actualizaciones al día: margen para cubrir +49 h aunque falle una ronda
     start, end = start.strftime('%Y-%m-%dT%H:00:00'), end.strftime('%Y-%m-%dT%H:00:00')
     out = [{'gridLat': None, 'gridLon': None, 'rows': {}, 'searchedSea': False} for _ in pts]
     opener = open_fake if FAKE else open_real
@@ -303,11 +303,15 @@ def main():
         except MemoryError:
             raise Fail('memory', 'memoria insuficiente al leer Copernicus')
     keys = ['waveHeight', 'waveDir', 'wavePeriod', 'swellHeight', 'swellDir', 'swellPeriod', 'sst', 'curVel', 'curDir', 'seaLevel']
+    # Formato por columnas (horas + una lista por variable): unas 3 veces más pequeño que una lista de objetos,
+    # para que el servidor Node gaste poca memoria al leerlo. Las variables sin ningún dato no se envían.
     results = []
     for o in out:
-        series = [{'t': t, **{k: r.get(k) for k in keys}} for t, r in sorted(o['rows'].items())]
-        results.append({'gridLat': o['gridLat'], 'gridLon': o['gridLon'], 'series': series, 'searchedSea': o['searchedSea'],
-                        'hasData': any(s['waveHeight'] is not None or s['sst'] is not None for s in series)})
+        ts = sorted(o['rows'])
+        cols = {k: [o['rows'][t].get(k) for t in ts] for k in keys}
+        cols = {k: v for k, v in cols.items() if any(x is not None for x in v)}
+        results.append({'gridLat': o['gridLat'], 'gridLon': o['gridLon'], 't': ts, 'v': cols, 'searchedSea': o['searchedSea'],
+                        'hasData': any(x is not None for x in cols.get('waveHeight', []) + cols.get('sst', []))})
     stats['peakMB'] = round(max(stats['peakMB'], rss_mb()))
     print(json.dumps({'ok': True, 'results': results, 'warnings': warn, 'seconds': round(time.time() - t_start, 1), 'stats': stats}, separators=(',', ':')))
 

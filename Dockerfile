@@ -10,6 +10,7 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 
 ENV NODE_ENV=production \
     PORT=8080 \
+    MALLOC_ARENA_MAX=2 \
     PYTHON=/opt/venv/bin/python \
     PIP_NO_CACHE_DIR=1 \
     PYTHONDONTWRITEBYTECODE=1
@@ -29,11 +30,12 @@ COPY public ./public
 COPY data/catalog.json data/beaches.json data/localities.json ./data/
 
 # Usuario sin privilegios; el Toolbox guarda su caché de metadatos en su directorio personal
-RUN useradd --create-home --uid 1000 marcheck && chown -R marcheck:marcheck /app/data
+RUN useradd --create-home --uid 1000 marcheck && mkdir -p /var/data && chown -R marcheck:marcheck /app/data /var/data
 USER marcheck
 ENV HOME=/home/marcheck
 
 EXPOSE 8080
 HEALTHCHECK --interval=60s --timeout=5s CMD node -e "fetch('http://localhost:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
-# Memoria de Node.js acotada para servidores de 512 MB (deja sitio al proceso de Copernicus)
-CMD ["node", "--max-old-space-size=256", "server/index.js"]
+# Memoria de Node.js acotada para servidores de 512 MB (deja sitio al proceso de Copernicus).
+# MALLOC_ARENA_MAX=2 y una generación joven pequeña evitan que el proceso retenga memoria ya liberada.
+CMD ["node", "--max-old-space-size=224", "--max-semi-space-size=4", "server/index.js"]
